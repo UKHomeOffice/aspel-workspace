@@ -21,6 +21,7 @@ env:
 
 jobs:
   test:
+    if: github.repository == 'UKHomeOffice/aspel-workspace'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
