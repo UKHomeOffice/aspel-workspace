@@ -206,7 +206,7 @@ describe('Profile resolver', () => {
         });
     });
 
-    it('signs the confirm email token without an expiry', () => {
+    it('signs the confirm email token with a seven-day expiry', () => {
       const params = {
         action: 'create',
         data: {
@@ -222,7 +222,7 @@ describe('Profile resolver', () => {
         .then(() => this.jwt.verify(emailer.sendEmail.lastCall.args[0].token))
         .then(token => {
           assert.equal(token.action, 'confirm-email');
-          assert.equal(token.exp, undefined);
+          assert.equal(token.exp - token.iat, 7 * 24 * 60 * 60);
         });
     });
 
