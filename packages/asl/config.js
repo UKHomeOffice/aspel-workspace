@@ -3,6 +3,7 @@ module.exports = {
   api: process.env.API_URL,
   attachments: process.env.ATTACHMENTS_SERVICE,
   jwt: process.env.JWT_SECRET,
+  jwtExpiry: process.env.JWT_EXPIRY || '7 days',
   internalUrl: process.env.INTERNAL_URL,
   session: {
     secret: process.env.SESSION_SECRET,

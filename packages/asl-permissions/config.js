@@ -128,6 +128,9 @@ module.exports = {
       suspend: ['asru:inspector'],
       relatedTasks: ['asru:*', 'establishment:admin']
     },
+    search: {
+      global: ['asru:*']
+    },
     asruProfile: ['*'],
     licenceFees: ['asru:*'],
     asruReporting: ['asru:*'],

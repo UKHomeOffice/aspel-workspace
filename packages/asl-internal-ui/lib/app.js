@@ -34,6 +34,10 @@ module.exports = settings => {
 
   ['profileId', 'projectId', 'versionId', 'raId', 'ropId', 'searchType'].forEach(param => {
     app.param(param, (req, res, next, value) => {
+      // ids are interpolated into API paths, so reject anything that could alter the path
+      if (!/^[\w-]+$/.test(value)) {
+        return next(new NotFoundError());
+      }
       req[param] = value;
       res.locals.static[param] = value;
       next();
