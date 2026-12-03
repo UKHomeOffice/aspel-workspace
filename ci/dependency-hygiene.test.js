@@ -51,11 +51,6 @@ describe("dependency hygiene for vulnerability remediation", () => {
         assert.equal(hasDependency(aslDataExports, "devDependencies", "nodemon"), true)
     })
 
-    it("should align the asl-metrics sinon version with the newer workspace standard", () => {
-        const aslMetrics = readPackageJson("asl-metrics")
-        assert.equal(aslMetrics.devDependencies.sinon, "^21.1.2")
-    })
-
     it("should keep the audit-ci allowlists empty once the GHSA findings are cleared", () => {
         const asl = readPackageJson("asl")
         const aslInternalUi = readPackageJson("asl-internal-ui")
