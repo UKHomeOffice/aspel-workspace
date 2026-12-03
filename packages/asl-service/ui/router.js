@@ -138,9 +138,11 @@ module.exports = settings => {
     app.use(session(settings.session));
     app.use(initFlashMiddleware);
 
-    app.use('/logout', (req, res, next) => {
-      req.session.destroy(() => next());
-    });
+    if (!settings.auth) {
+      app.use('/logout', (req, res, next) => {
+        req.session.destroy(err => next(err));
+      });
+    }
   }
 
   app.use('/healthcheck', healthcheck(settings));
