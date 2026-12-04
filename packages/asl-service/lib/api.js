@@ -1,18 +1,59 @@
 const qs = require('qs');
 const fetch = require('r2');
 
+const NotFoundError = require('../errors/not-found');
+
+const decode = value => {
+  try {
+    return decodeURIComponent(value);
+  } catch (e) {
+    return null;
+  }
+};
+
+// Request paths are often built from user-supplied route params. Refuse any path that could be
+// normalised or parsed into a different API endpoint than the one the caller intended.
+const isSafePath = path => {
+  // eslint-disable-next-line no-control-regex
+  if (typeof path !== 'string' || /[?#\\\x00-\x1f]/.test(path)) {
+    return false;
+  }
+  let current = path;
+  for (let i = 0; i < 3; i++) {
+    if (/%2f|%5c/i.test(current)) {
+      return false;
+    }
+    const decoded = decode(current);
+    if (decoded === null) {
+      return false;
+    }
+    if (decoded.split(/[/\\]/).some(segment => segment === '.' || segment === '..')) {
+      return false;
+    }
+    if (decoded === current) {
+      break;
+    }
+    current = decoded;
+  }
+  return true;
+};
+
 module.exports = (root, defaults = {}) => {
 
   return (path, options = {}) => {
 
+    if (!isSafePath(path)) {
+      return Promise.reject(new NotFoundError());
+    }
+
     const headers = Object.assign({}, defaults.headers, options.headers);
     const query = Object.assign({}, defaults.query, options.query);
 
-    options = Object.assign({}, defaults, options, { headers, query });
+    const fetchOptions = Object.assign({}, defaults, options, { headers, query });
 
-    const url = `${root}${path}?${qs.stringify(options.query)}`;
+    const url = `${root}${path}?${qs.stringify(fetchOptions.query)}`;
 
-    return fetch(url, options).response
+    return fetch(url, fetchOptions).response
       .then(response => {
         return response.json()
           .then(json => {
