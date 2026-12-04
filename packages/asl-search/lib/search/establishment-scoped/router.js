@@ -3,6 +3,12 @@ const { Router } = require('express');
 const { ElasticError, NotFoundError } = require('../../errors');
 const { createESClient } = require('../../elasticsearch');
 const search = require('./search');
+const authorise = require('../../middleware/authorise');
+
+// every index must have an entry here; indexes without one are not searchable
+const permissions = {
+  places: 'place.list'
+};
 
 module.exports = (settings) => {
   const app = Router();
@@ -31,6 +37,8 @@ module.exports = (settings) => {
     req.indexName = indexName;
     next();
   });
+
+  app.use('/:index', authorise(req => permissions[req.indexName], req => ({ establishmentId: req.establishmentId })));
 
   app.get('/:index', (req, res, next) => {
     const query = req.query;

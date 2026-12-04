@@ -2,6 +2,7 @@ const { get, omit } = require('lodash');
 const { Router } = require('express');
 const { ElasticError, NotFoundError } = require('../../errors');
 const search = require('./search');
+const authorise = require('../../middleware/authorise');
 
 function combineInactive(statuses) {
   return [
@@ -28,6 +29,8 @@ module.exports = (settings) => {
     }
     next();
   });
+
+  app.use('/:index', authorise('search.global'));
 
   app.get('/:index', (req, res, next) => {
     const term = req.query.q || req.query.search;
