@@ -42,22 +42,36 @@ module.exports = settings => {
     next(e);
   };
 
-  router.use('/logout', (req, res) => {
+  router.use(keycloak.middleware({ logout: '/keycloak/logout' }));
+
+  router.use('/logout', (req, res, next) => {
     // ASPeL URL
     const postLogoutRedirectUri = req.headers.referer || req.headers.origin;
-    const idTokenHint = req.kauth?.grant?.id_token?.token; // Extract ID token if available
+    const idTokenHint = req.kauth?.grant?.id_token?.token;
 
     const logoutUrl = new URL(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/logout`);
-    logoutUrl.searchParams.append('post_logout_redirect_uri', postLogoutRedirectUri);
+    logoutUrl.searchParams.append('client_id', settings.client);
+
+    if (postLogoutRedirectUri) {
+      logoutUrl.searchParams.append('post_logout_redirect_uri', postLogoutRedirectUri);
+    }
 
     if (idTokenHint) {
       logoutUrl.searchParams.append('id_token_hint', idTokenHint);
     }
 
-    res.redirect(logoutUrl.toString());
+    if (!req.session) {
+      return res.redirect(logoutUrl.toString());
+    }
+
+    req.session.destroy(err => {
+      if (err) {
+        return next(err);
+      }
+      res.redirect(logoutUrl.toString());
+    });
   });
 
-  router.use(keycloak.middleware({ logout: '/keycloak/logout' }));
   router.use(keycloak.protect());
 
   router.use((req, res, next) => {

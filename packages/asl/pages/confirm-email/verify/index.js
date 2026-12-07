@@ -3,7 +3,13 @@ const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const resend = require('../resend');
 
+const expiryToSeconds = expiry => {
+  const { iat, exp } = jwt.decode(jwt.sign({}, 'x', { expiresIn: expiry }));
+  return exp - iat;
+};
+
 module.exports = settings => {
+  const legacyTokenTtl = expiryToSeconds(settings.jwtExpiry || '7 days');
   const app = page({
     ...settings,
     root: __dirname
@@ -23,7 +29,11 @@ module.exports = settings => {
 
   app.get('/', verifyLimiter, (req, res, next) => {
     jwt.verify(req.params.token, settings.jwt, (err, token) => {
-      if (err || token.id !== req.user.profile.id || token.action !== 'confirm-email') {
+      // tokens issued before expiry was enforced have no exp, so bound them by iat
+      const legacyExpired = !err && token.exp === undefined &&
+        !(typeof token.iat === 'number' && (token.iat + legacyTokenTtl) * 1000 > Date.now());
+      const emailMismatch = !err && String(token.email || '').toLowerCase() !== String(req.user.profile.email || '').toLowerCase();
+      if (err || legacyExpired || emailMismatch || token.id !== req.user.profile.id || token.action !== 'confirm-email') {
         req.log('error', {
           message: err ? err.message : 'Invalid token',
           token,

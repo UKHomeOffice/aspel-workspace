@@ -24,16 +24,18 @@ RUN ls /app/packages
 RUN --mount=type=secret,id=token \
     --mount=type=secret,id=github_token \
     export ART_AUTH_TOKEN=`cat /run/secrets/token` GITHUB_AUTH_TOKEN=`cat /run/secrets/github_token` && \
-    npm install -g npm@11.21.2 && \
+    npm install -g npm@11.21.3 && \
     npm ci --omit=optional --omit=dev --ignore-scripts --loglevel=verbose
 
 FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5
 
 RUN apk upgrade --no-cache && \
-    npm install -g npm@11.21.2
+    npm install -g npm@11.21.3
 
 COPY --from=builder /app /app
 
 USER 999
 
-CMD npm run -w asl-schema migrate
+WORKDIR /app/packages/asl-schema
+
+CMD ["node", "/app/node_modules/knex/bin/cli.js", "migrate:latest"]
