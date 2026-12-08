@@ -40,12 +40,12 @@ export default function TrainingRecordModal({
   const isRealPrevRecord = previous && (previous.id || previous.trainingId);
   const isRealFirstRecord = first && (first.id || first.trainingId);
   const isRealFirstGrantedRecord = granted && (granted.id || granted.trainingId);
-  const grantedVersion = useSelector(state => state);
+  const hasGrantedVersion = useSelector(state => state?.application?.project?.granted !== undefined);
   const modalLabel =
-    grantedVersion?.application?.project?.granted !== undefined
+    hasGrantedVersion
       ? 'Current licence'
       : 'Initial submission';
-  const projectVersion =  grantedVersion?.application?.project?.granted !== undefined ? granted : first
+  const projectVersion = hasGrantedVersion ? granted : first;
 // Now determine change only if REAL record exists
   const hasPrevChanges = isRealPrevRecord && hasChanges(previous, current);
   const hasFirstChanges = isRealFirstRecord && hasChanges(first, current);

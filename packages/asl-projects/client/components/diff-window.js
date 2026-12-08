@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect } from 'react';
+import React, { Fragment, useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import classnames from 'classnames';
 import { Value } from 'slate';
@@ -29,15 +29,13 @@ const DiffWindow = (props) => {
   const project = useSelector(state => state.project);
   // mainly contain proposed values with quantities
   const currentValues =  mapAnimalQuantities(project, props.name);
-  const isRa = useSelector(state => state.application.schemaVersion) === 'RA';
-  const versions = useSelector(state => {
-
-    const { firstId, previousId, grantedId } = get(state, 'static.versionsForComparison');
-
+  const isRa = useSelector(state => state.application.schemaVersion === 'RA');
+  const { firstId, previousId, grantedId } = useSelector(state => get(state, 'static.versionsForComparison', {}));
+  const versions = useMemo(() => {
     const arr = [];
     if (props.changedFromGranted) {
       arr.push('granted');
-      if(props.changedFromLatest && grantedId !== previousId) {
+      if (props.changedFromLatest && grantedId !== previousId) {
         arr.push('latest');
       }
     } else {
@@ -50,13 +48,13 @@ const DiffWindow = (props) => {
     }
 
     return arr;
-  });
+  }, [props.changedFromGranted, props.changedFromFirst, props.changedFromLatest, firstId, previousId, grantedId]);
   const activeVersion = versions[active];
 
   const dispatch = useDispatch();
 
-  const { before, changes, hasLoadedVersion } = useSelector(state => {
-    const questionVersion = get(state.questionVersions, `['${props.name}'].${activeVersion}`);
+  const questionVersion = useSelector(state => get(state.questionVersions, `['${props.name}'].${activeVersion}`));
+  const { before, changes, hasLoadedVersion } = useMemo(() => {
     const before = questionVersion && questionVersion.value;
 
     // dealing with protocol step when it was moved from normal to reusable
@@ -69,10 +67,10 @@ const DiffWindow = (props) => {
 
     const changes = props.type === 'keywords' && props.value.length > 0 && before
       ? findArrayDifferences(before, props.value)
-      : get(state.questionVersions, `['${props.name}'].${activeVersion}.diff`, { added: [], removed: [] });
+      : get(questionVersion, 'diff', { added: [], removed: [] });
 
     return { before, changes, hasLoadedVersion: !!questionVersion };
-  });
+  }, [questionVersion, activeVersion, props.type, props.value, props.stepId, props.previousProtocols, props.protocolId, props.fieldName, props.name]);
 
   useEffect(() => {
     if (!hasLoadedVersion && modalOpen) {

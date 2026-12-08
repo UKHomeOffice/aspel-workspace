@@ -8,14 +8,20 @@ const TerserPlugin = require('terser-webpack-plugin');
 const { ProvidePlugin } = require('webpack');
 const babelrc = require('../.babelrc.json');
 
-const mode = process.env.NODE_ENV === 'production' ? 'production' : 'development';
+const isWatch = process.argv.includes('--watch');
+const mode = process.env.NODE_ENV || (isWatch ? 'development' : 'production');
 
 const TEMPLATE_PATH = path.resolve(__dirname, './assets/js/template.jsx');
 const template = fs.readFileSync(TEMPLATE_PATH).toString();
 
 const normalise = settings => {
   const glob = './pages/**/+(js|views)/+(*.js|*.jsx)';
-  const ignore = ['./pages/common/**'];
+  const ignore = [
+    './pages/common/**',
+    '**/*.spec.js',
+    '**/*.spec.jsx',
+    '**/__tests__/**'
+  ];
 
   if (typeof settings === 'string') {
     return { dir: settings, glob, ignore };
@@ -64,6 +70,9 @@ module.exports = dirs => {
     },
     mode,
     devtool: mode === 'development' && 'inline-source-map',
+    performance: {
+      hints: 'warning'
+    },
     target: 'web',
     resolve: {
       extensions: ['.js', '.jsx'],
@@ -106,6 +115,7 @@ module.exports = dirs => {
         })
       ],
       splitChunks: {
+        chunks: 'initial',
         cacheGroups: {
           commons: {
             name: 'common',
