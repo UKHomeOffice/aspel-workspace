@@ -2,8 +2,7 @@
   "name": "@ukhomeoffice/react-components",
   "version": "1.6.6",
   "description": "React components for Home Office layouts and elements",
-  "main": "dist/ho-react-components.js",
-  "module": "dist/ho-react-components.module.js",
+  "main": "src/index.jsx",
   "style": "src/index.scss",
   "scripts": {
     "pretest:unit-built": "npm run build",
@@ -18,7 +17,7 @@
     "build:js": "rollup -c rollup.config.js",
     "prebuild:css": "mkdir -p ./assets",
     "prepare": "npm run build",
-    "audit": "npm audit --audit-level=critical"
+    "audit": "npm audit"
   },
   "repository": {
     "type": "git",
@@ -45,12 +44,6 @@
     "@babel/plugin-transform-runtime": "^7.27.4",
     "@babel/preset-env": "^7.27.2",
     "@babel/preset-react": "^7.27.1",
-    "@rollup/plugin-babel": "^6.0.4",
-    "@rollup/plugin-commonjs": "^28.0.6",
-    "@rollup/plugin-json": "^6.1.0",
-    "@rollup/plugin-node-resolve": "^16.0.1",
-    "@rollup/plugin-replace": "^6.0.2",
-    "@rollup/plugin-terser": "^0.4.4",
     "babel-jest": "^30.0.4",
     "enzyme": "^3.11.0",
     "enzyme-adapter-react-16": "^1.15.8",
@@ -63,8 +56,7 @@
     "jest-serializer-html": "^7.1.0",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
-    "react-test-renderer": "^16.14.0",
-    "rollup": "^2.80.0"
+    "react-test-renderer": "^16.14.0"
   },
   "files": [
     "components/*",
