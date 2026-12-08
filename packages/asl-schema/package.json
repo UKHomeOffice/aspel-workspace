@@ -49,7 +49,7 @@
     "@eslint/compat": "^2.0.5",
     "@faker-js/faker": "^10.4.0",
     "@eslint/eslintrc": "^3.3.5",
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
+    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
     "chai": "^6.2.2",
     "dotenv": "^17.4.2",
     "eslint": "^10.2.0 ",

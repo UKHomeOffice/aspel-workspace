@@ -44,7 +44,7 @@
     "uuid-validate": "0.0.3"
   },
   "devDependencies": {
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
+    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
     "chai": "^4.2.0",
     "dotenv": "^6.0.0",
     "eslint": "^8.57.1",

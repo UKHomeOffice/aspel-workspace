@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, copyFileSync, mkdirSync, appendFileSync } from "node:fs";
+import { mkdtempSync, rmSync, copyFileSync, mkdirSync, appendFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path, { dirname } from "node:path";
@@ -97,6 +97,19 @@ describe("changeset", () => {
                 } catch (error) {
                     assert.strictEqual(error.status, 0, error.stdout.toString())
                 }
+            })
+
+            it("should run when a local development dependency changes", () => {
+                writeFileSync(`${packageADir}/package.json`, JSON.stringify({
+                    name: "a",
+                    version: "1.0.0",
+                    devDependencies: { common: "file:../b" }
+                }))
+                execSync("git add . && git commit -m 'Use local development dependency'")
+                appendFileSync(`${packageBDir}/rules.js`, "module.exports = {}")
+                execSync("git add . && git commit -m 'Change development dependency'")
+
+                assert.doesNotThrow(() => runChangeset(`-m ${packageADir}`, validEnv()))
             })
 
             it("should exit with 0 code when transitive module dependency file has changed in previous commit", () => {

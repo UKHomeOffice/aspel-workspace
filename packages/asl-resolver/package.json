@@ -45,7 +45,7 @@
     "winston": "^3.18.3"
   },
   "devDependencies": {
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
+    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
     "dotenv": "^6.0.0",
     "eslint": "^8.26.0",
     "eslint-plugin-undocumented-env": "^1.0.0",
