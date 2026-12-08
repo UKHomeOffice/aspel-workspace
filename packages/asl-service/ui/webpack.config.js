@@ -115,7 +115,6 @@ module.exports = dirs => {
         })
       ],
       splitChunks: {
-        chunks: 'initial',
         cacheGroups: {
           commons: {
             name: 'common',
