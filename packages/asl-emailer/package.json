@@ -26,7 +26,7 @@
     "notifications-node-client": "^7.0.0"
   },
   "devDependencies": {
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "dotenv": "^6.0.0",
     "eslint": "^10.2.0",
     "eslint-plugin-undocumented-env": "^1.0.0",

@@ -78,7 +78,7 @@
     "@reduxjs/toolkit": "^2.8.2",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^14.0.0",
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "cheerio": "1.0.0-rc.10",
     "eslint": "^8.24.0",
     "jest": "^30.5.2",

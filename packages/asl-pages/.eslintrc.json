@@ -1,5 +1,5 @@
 {
-  "extends": ["@ukhomeoffice/asl"],
+  "extends": ["aspel"],
   "rules": {
     "no-warning-comments": 2
   },
