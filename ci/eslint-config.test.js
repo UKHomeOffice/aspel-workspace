@@ -3,8 +3,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
-const configName = "@ukhomeoffice/eslint-config-asl";
-const configPath = "packages/eslint-config-asl";
+const configName = "eslint-config-aspel";
+const configPath = "packages/eslint-config-aspel";
 
 describe("workspace ESLint configuration", () => {
     it("uses a private local package with development-only plugins", () => {
@@ -27,12 +27,12 @@ describe("workspace ESLint configuration", () => {
     it("keeps every shared-config consumer pointed at the local workspace", () => {
         let consumers = 0;
         for (const dir of readdirSync("packages", { withFileTypes: true })) {
-            if (!dir.isDirectory() || dir.name === "eslint-config-asl") continue;
+            if (!dir.isDirectory() || dir.name === "eslint-config-aspel") continue;
             const pkg = readJson(`packages/${dir.name}/package.json`);
             assert.equal(pkg.dependencies?.[configName], undefined, `${pkg.name} must not use the config at runtime`);
             if (pkg.devDependencies?.[configName] !== undefined) {
                 consumers++;
-                assert.equal(pkg.devDependencies[configName], "file:../eslint-config-asl", pkg.name);
+                assert.equal(pkg.devDependencies[configName], "file:../eslint-config-aspel", pkg.name);
             }
         }
         assert.ok(consumers > 0, "expected packages to use the shared config");

@@ -38,7 +38,7 @@
     "@types/minimist": "^1.2.5",
     "@types/node": "^22.15.31",
     "@typescript-eslint/parser": "^8.59.4",
-    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "eslint": "^8.57.1",
     "jest": "^30.5.2",
     "knex": "^3.1.0",

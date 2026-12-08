@@ -24,7 +24,7 @@
   },
   "homepage": "https://github.com/UKHomeOffice/asl-notifications#readme",
   "devDependencies": {
-    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "dotenv": "^6.2.0",
     "eslint": "^10.2.0",
     "eslint-plugin-undocumented-env": "^1.0.0",

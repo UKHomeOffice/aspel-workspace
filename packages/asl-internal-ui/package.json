@@ -69,7 +69,7 @@
     "uuid-validate": "0.0.3"
   },
   "devDependencies": {
-    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "babel-plugin-transform-require-ignore": "^0.1.1",
     "dotenv": "^5.0.1",
     "eslint": "^8.25.0",

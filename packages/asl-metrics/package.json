@@ -44,7 +44,7 @@
   "devDependencies": {
     "@babel/register": "^7.8.3",
     "@ukhomeoffice/asl-taskflow": "file:../asl-taskflow",
-    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "dotenv": "^8.2.0",
     "eslint": "^8.57.1",
     "jest": "^30.5.2",

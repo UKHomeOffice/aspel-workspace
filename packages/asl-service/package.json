@@ -75,7 +75,7 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.0.0",
-    "@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "eslint": "^8.26.0",
     "jsdom-global": "^3.0.2",
     "mocha": "^11.7.6",

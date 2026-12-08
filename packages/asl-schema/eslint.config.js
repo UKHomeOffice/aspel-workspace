@@ -32,7 +32,7 @@ module.exports = defineConfig([
 
   ...fixupConfigRules(
     compat.config({
-      extends: ['@ukhomeoffice/asl'],
+      extends: ['aspel'],
       rules: {
         'react/no-is-mounted': 'off',
         'standard/array-bracket-even-spacing': 'off',

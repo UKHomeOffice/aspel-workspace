@@ -170,13 +170,13 @@ See the [HELPME.md](HELPME.md) file.
 
 ### ESLint
 
-The shared ESLint configuration is maintained in `packages/eslint-config-asl`, a private local workspace package.
-Packages using it declare `"@ukhomeoffice/eslint-config-asl": "file:../eslint-config-asl"` in `devDependencies`
+The shared ESLint configuration is maintained in `packages/eslint-config-aspel`, a private local workspace package.
+Packages using it declare `"eslint-config-aspel": "file:../eslint-config-aspel"` in `devDependencies`
 and extend it in their existing ESLint configuration:
 
 ```yaml
 extends:
-  - "@ukhomeoffice/asl"
+  - "aspel"
 ```
 
 Make shared rule changes in that workspace package and run the affected packages' lint scripts, for example
