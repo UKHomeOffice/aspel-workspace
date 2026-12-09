@@ -1,6 +1,8 @@
 import React from 'react'
-import { render } from 'enzyme'
+import { render } from '@testing-library/react'
 import { RadioGroup } from 'ho-react-components';
+
+const checkedInputs = container => Array.from(container.querySelectorAll('input')).filter(i => i.checked);
 
 describe('RadioGroup', () => {
 
@@ -20,15 +22,15 @@ describe('RadioGroup', () => {
         reveal: <p className="revealed">Hello</p>
       }
     ];
-    const rendered = render(<RadioGroup
+    const { container } = render(<RadioGroup
       label="test"
       name="date"
       options={options}
       value={2}
     />);
-    expect(rendered.find('input[type="radio"]').length).toEqual(3);
-    expect(rendered.find('input[checked]').length).toEqual(1);
-    expect(rendered.find('input[checked]').first().attr('value')).toEqual('2');
+    expect(container.querySelectorAll('input[type="radio"]')).toHaveLength(3);
+    expect(checkedInputs(container)).toHaveLength(1);
+    expect(checkedInputs(container)[0].value).toEqual('2');
   });
 
   it('should not render reveals if `initialHideReveals` is true', () => {
@@ -47,15 +49,15 @@ describe('RadioGroup', () => {
         reveal: <p className="revealed">Hello</p>
       }
     ];
-    const rendered = render(<RadioGroup
+    const { container } = render(<RadioGroup
       label="test"
       name="date"
       options={options}
       value={1}
       initialHideReveals={true}
     />);
-    expect(rendered.find('.govuk-reveal').length).toEqual(0);
-    expect(rendered.find('p.revealed').length).toEqual(0);
+    expect(container.querySelectorAll('.govuk-reveal')).toHaveLength(0);
+    expect(container.querySelectorAll('p.revealed')).toHaveLength(0);
   });
 
   it('should render reveals if `initialHideReveals` is false', () => {
@@ -74,15 +76,15 @@ describe('RadioGroup', () => {
         reveal: <p className="revealed">Hello</p>
       }
     ];
-    const rendered = render(<RadioGroup
+    const { container } = render(<RadioGroup
       label="test"
       name="date"
       options={options}
       value={1}
       initialHideReveals={false}
     />);
-    expect(rendered.find('.govuk-reveal').length).toEqual(1);
-    expect(rendered.find('p.revealed').length).toEqual(1);
+    expect(container.querySelectorAll('.govuk-reveal')).toHaveLength(1);
+    expect(container.querySelectorAll('p.revealed')).toHaveLength(1);
   });
 
 });

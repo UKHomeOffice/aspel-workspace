@@ -5,16 +5,13 @@
   "main": "src/index.jsx",
   "style": "src/index.scss",
   "scripts": {
-    "pretest:unit-built": "npm run build",
     "test": "npm run test:unit",
     "lint": "eslint .",
-    "test:unit": "npm run test:unit-source && npm run test:unit-built",
-    "test:unit-built": "jest --config scripts/jest/config.build.mjs",
+    "test:unit": "npm run test:unit-source",
     "test:unit-source": "jest --config scripts/jest/config.source.mjs",
     "test:watch": "npm run test:unit-source -- --watch",
     "test:update": "npm run test:unit-source -- --updateSnapshot",
     "build": "exit 0",
-    "build:js": "rollup -c rollup.config.js",
     "prebuild:css": "mkdir -p ./assets",
     "prepare": "npm run build",
     "audit": "npm audit"
@@ -44,9 +41,9 @@
     "@babel/preset-env": "^7.27.2",
     "@babel/preset-react": "^7.27.1",
     "babel-jest": "^30.0.4",
-    "enzyme": "^3.11.0",
-    "enzyme-adapter-react-16": "^1.15.8",
-    "enzyme-to-json": "^3.6.2",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
     "@eslint/compat": "^2.1.1",
     "@eslint/js": "^10.0.1",
     "eslint": "^10.2.0",
@@ -56,9 +53,8 @@
     "jest-cli": "^30.2.0",
     "jest-environment-jsdom": "^30.2.0",
     "jest-serializer-html": "^7.1.0",
-    "react": "^16.14.0",
-    "react-dom": "^16.14.0",
-    "react-test-renderer": "^16.14.0"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "files": [
     "components/*",
