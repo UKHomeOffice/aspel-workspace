@@ -1,4 +1,4 @@
-import EditList from '@ukhomeoffice/asl-slate-edit-list';
+import EditList from 'slate-edit-list';
 import renderBlock from './renderers';
 
 export default function List() {

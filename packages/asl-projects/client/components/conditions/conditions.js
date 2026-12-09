@@ -1,8 +1,8 @@
-import React, { useState, Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import classnames from 'classnames';
 import { connect } from 'react-redux';
 import get from 'lodash/get';
-import { Markdown, ConditionReminders } from '@ukhomeoffice/asl-components';
+import { ConditionReminders, Markdown } from '@ukhomeoffice/asl-components';
 import { Button } from '@ukhomeoffice/react-components';
 import CONDITIONS from '../../constants/conditions';
 import Editable from '../editable';
@@ -112,8 +112,6 @@ function Condition({
 function Conditions({ updating, editConditions, conditions, saveConditions, showConditions, singular, authorisations, scope }) {
 
   const [ state, setState ] = useState({updating: updating || false});
-  updating = state.updating;
-
   const handleSave = key => data => {
     if (!editConditions) {
       return;
@@ -160,13 +158,13 @@ function Conditions({ updating, editConditions, conditions, saveConditions, show
             const template = get(CONDITIONS[scope], condition.path, {});
             const { title, content } = template;
             const { key: someKey, ...rest } = condition;
-            return  <Condition
+            return <Condition
               key={someKey}
               conditionKey={someKey}
               className={someKey}
               singular={singular}
               editConditions={editConditions}
-              updating={updating}
+              updating={state.updating}
               title={title}
               number={index + 1}
               custom={condition.custom}
@@ -174,7 +172,7 @@ function Conditions({ updating, editConditions, conditions, saveConditions, show
               {...rest}
               onSave={handleSave(someKey)}
               onRemove={handleRemove(someKey)}
-            />
+            />;
           })
         : null
       }

@@ -7,7 +7,7 @@
   "scripts": {
     "build": "exit 0",
     "test": "npm run test:lint && npm run test:unit",
-    "test:lint": "eslint . --ext .js,.jsx",
+    "test:lint": "eslint .",
     "test:unit": "jest",
     "audit": "npm audit"
   },
@@ -57,7 +57,10 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^14.3.1",
     "@testing-library/user-event": "^14.6.1",
-    "eslint": "^8.23.1",
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.2.0",
+    "globals": "^17.0.0",
     "eslint-plugin-react": "^7.32.2",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",

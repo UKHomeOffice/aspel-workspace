@@ -1,0 +1,19 @@
+{
+  "name": "slate-edit-table",
+  "description": "A Slate plugin to handle keyboard events in tables.",
+  "version": "0.0.3",
+  "license": "MIT",
+  "private": true,
+  "main": "./dist/index.js",
+  "scripts": {
+    "test": "exit 0"
+  },
+  "peerDependencies": {
+    "slate": "^0.47.4",
+    "slate-react": "^0.22.4"
+  },
+  "dependencies": {
+    "slate-schema-violations": "^0.1.39",
+    "immutable": "^3.8.2"
+  }
+}

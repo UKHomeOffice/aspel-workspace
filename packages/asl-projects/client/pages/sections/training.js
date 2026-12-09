@@ -2,7 +2,7 @@ import React, { Fragment, useMemo, useRef } from 'react';
 import { useHistory } from 'react-router-dom';
 import { useSelector, shallowEqual } from 'react-redux';
 import { Button } from '@ukhomeoffice/react-components';
-import { compareTrainingRecords } from '../../helpers/trainingRecordsComparison';
+import { compareTrainingRecords } from '../../helpers/training-records-comparison';
 import { trainingRecordHolder } from '../../helpers/training-record-holder.mjs';
 import TrainingSummaryWithChangeHighlighting from '../../components/training-summary-custom';
 import Fieldset from '../../components/fieldset';

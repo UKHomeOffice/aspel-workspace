@@ -22,9 +22,9 @@ const ProtocolTitleComments = ({
   parentAddedFromGranted
 }) => {
 
-  const changed = (changedFromFirst && !parentAddedFromFirst)
-    || (changedFromLatest && !parentAddedFromLatest)
-    || (changedFromGranted && !parentAddedFromGranted);
+  const changed = (changedFromFirst && !parentAddedFromFirst) ||
+    (changedFromLatest && !parentAddedFromLatest) ||
+    (changedFromGranted && !parentAddedFromGranted);
 
   return (
     <div className="protocol-title-comments">

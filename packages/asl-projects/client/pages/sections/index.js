@@ -18,7 +18,7 @@ import { selector as syncSelector } from '../../components/sync-handler'; // ass
 class Questions extends PureComponent {
   state = {
     ntsAccepted: !this.props.nts || this.started()
-  }
+  };
 
   started() {
     return some((this.props.fields || this.props.steps[this.props.step].fields), field => this.props.values[field.name]);
@@ -30,18 +30,18 @@ class Questions extends PureComponent {
     }
   }
 
-  ref = React.createRef()
+  ref = React.createRef();
 
   toggleAccepted = () => {
     this.setState({ ntsAccepted: !this.state.ntsAccepted }, this.scrollToElement);
-  }
+  };
 
   scrollToElement = () => {
     window.scrollTo({
       top: this.ref.current.offsetTop,
       behavior: 'smooth'
     });
-  }
+  };
 
   getFields = () => {
     const fields = this.props.fields;
@@ -51,7 +51,7 @@ class Questions extends PureComponent {
       }
       return true;
     });
-  }
+  };
 
   render = () => {
     const { title, values, save, advance, exit, nts, subtitle, intro, linkTo, playback } = this.props;
@@ -89,14 +89,14 @@ class Questions extends PureComponent {
         }
       </Fragment>
     );
-  }
+  };
 }
 
 class Review extends Component {
   onCompleteChange = complete => {
     this.props.save(`${this.props.section}-complete`, complete);
     this.props.exit();
-  }
+  };
 
   render = () => {
     const { retreat, steps, fields, values, ...props } = this.props;
@@ -137,7 +137,7 @@ class Review extends Component {
         </Complete>
       </Fragment>
     );
-  }
+  };
 }
 
 class Section extends PureComponent {
@@ -146,7 +146,7 @@ class Section extends PureComponent {
       return true;
     }
     return step.show(this.props.project);
-  }
+  };
 
   render = () => {
     const { onProgress, isSyncing, exit, step, ...props } = this.props;
@@ -175,7 +175,7 @@ class Section extends PureComponent {
         <Review {...props} values={props.project} step={steps.length} onContinue={exit} exit={exit} />
       </Wizard>
     );
-  }
+  };
 }
 
 const mapStateToProps = (state) => {

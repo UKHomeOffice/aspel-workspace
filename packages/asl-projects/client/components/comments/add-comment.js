@@ -18,7 +18,7 @@ class AddComment extends Component {
     this.setState({
       comment: e.target.value
     });
-  }
+  };
 
   onSubmit = () => {
     if (!this.state.comment) {
@@ -34,7 +34,7 @@ class AddComment extends Component {
           this.setState({ comment: '', adding: false, saving: false });
         }
       });
-  }
+  };
 
   componentDidMount() {
     this._isMounted = true;
@@ -47,11 +47,11 @@ class AddComment extends Component {
   toggleAdding = () => {
     this.props.keepAlive();
     this.setState({ adding: !this.state.adding });
-  }
+  };
 
   clear = () => {
     this.setState({ comment: '', adding: false });
-  }
+  };
 
   render() {
     const { comment, adding, saving } = this.state;
