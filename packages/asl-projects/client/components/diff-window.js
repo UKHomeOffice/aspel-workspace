@@ -5,7 +5,13 @@ import { Value } from 'slate';
 import get from 'lodash/get';
 import { Warning } from '@ukhomeoffice/react-components';
 import { fetchQuestionVersions } from '../actions/projects';
-import { mapAnimalQuantities, animalQuantitiesDiff, durationDiffDisplay, additionalAvailabilityDiff, checkboxDiffDisplay } from '../helpers';
+import {
+  mapAnimalQuantities,
+  animalQuantitiesDiff,
+  durationDiffDisplay,
+  additionalAvailabilityDiff,
+  checkboxDiffDisplay
+} from '../helpers';
 import Modal from './modal';
 import ReviewField from './review-field';
 import Tabs from './tabs';
@@ -28,7 +34,7 @@ const DiffWindow = (props) => {
 
   const project = useSelector(state => state.project);
   // mainly contain proposed values with quantities
-  const currentValues =  mapAnimalQuantities(project, props.name);
+  const currentValues = mapAnimalQuantities(project, props.name);
   const isRa = useSelector(state => state.application.schemaVersion) === 'RA';
   const versions = useSelector(state => {
 
@@ -37,7 +43,7 @@ const DiffWindow = (props) => {
     const arr = [];
     if (props.changedFromGranted) {
       arr.push('granted');
-      if(props.changedFromLatest && grantedId !== previousId) {
+      if (props.changedFromLatest && grantedId !== previousId) {
         arr.push('latest');
       }
     } else {
@@ -61,7 +67,13 @@ const DiffWindow = (props) => {
 
     // dealing with protocol step when it was moved from normal to reusable
     if (before === undefined && props.stepId && props.previousProtocols) {
-      const beforeSteps = findSteps(activeVersion, props.previousProtocols, props.protocolId, props.stepId, props.fieldName);
+      const beforeSteps = findSteps(
+        activeVersion,
+        props.previousProtocols,
+        props.protocolId,
+        props.stepId,
+        props.fieldName
+      );
       if (beforeSteps) {
         return { before: beforeSteps, changes: getChanges(props.value, beforeSteps), hasLoadedVersion: true };
       }
@@ -92,11 +104,9 @@ const DiffWindow = (props) => {
     setActive(n);
   };
 
-  const parseValue = (val) => {
-    if (typeof val === 'string') {
-      val = JSON.parse(val || '{}');
-    }
-    return Value.fromJSON(val || {});
+  const parseValue = (value) => {
+    const parsed = typeof value === 'string' ? JSON.parse(value || '{}') : value;
+    return Value.fromJSON(parsed || {});
   };
 
   const hasContentChanges = (a, b, type) => {
@@ -164,15 +174,13 @@ const DiffWindow = (props) => {
 
   const renderDecoration = (props) => {
     const { children, decoration, attributes } = props;
-    return <span className={classnames('diff', decoration.type)} {...attributes}>{ children }</span>;
+    return <span className={classnames('diff', decoration.type)} {...attributes}>{children}</span>;
   };
 
-  const renderDiff = (parts, value, isBefore) => {
-    if (props.type === 'animal-quantities') {
-      if (!value || !value.species) {
-        value = mapAnimalQuantities(project, props.name);
-      }
-    }
+  const renderDiff = (parts, rawValue, isBefore) => {
+    const value = props.type === 'animal-quantities' && (!rawValue || !rawValue.species)
+      ? mapAnimalQuantities(project, props.name)
+      : rawValue;
 
     const getLabel = item => {
       if (!resolvedOptions || !Array.isArray(resolvedOptions)) {
@@ -206,26 +214,28 @@ const DiffWindow = (props) => {
     const arrayDiff = () => {
       return parts
         .reduce((arr, { value, added, removed }) => {
-          return [ ...arr, ...value.map(v => ({ value: v, added, removed })) ];
+          return [...arr, ...value.map(v => ({ value: v, added, removed }))];
         }, [])
         .map(item => ({ ...item, label: getLabel(item.value) }))
         .map(({ value, added, removed, label }) => {
-          return <li key={value}><span className={classnames({ added, removed, diff: (added || removed) })}>{ label }</span></li>;
+          return <li key={value}><span
+            className={classnames({ added, removed, diff: (added || removed) })}>{label}</span></li>;
         });
     };
 
     const permissiblePurposeDiff = () => {
       const diffs = parts
-        .reduce((arr, {value, added, removed}) => {
-          return [...arr, ...value.map(v => ({value: v, added, removed}))];
+        .reduce((arr, { value, added, removed }) => {
+          return [...arr, ...value.map(v => ({ value: v, added, removed }))];
         }, []);
 
-      const Option = ({option}) => {
+      const Option = ({ option }) => {
         const diff = diffs.find(d => d.value === option.value);
         if (diff) {
           const { added, removed, value } = diff;
           const { label } = option;
-          return <li key={value}><span className={classnames({ added, removed, diff: (added || removed) })}>{ label }</span></li>;
+          return <li key={value}><span
+            className={classnames({ added, removed, diff: (added || removed) })}>{label}</span></li>;
         }
         return null;
       };
@@ -250,9 +260,9 @@ const DiffWindow = (props) => {
             {
               parts.length
                 ? parts.map(({ value, added, removed }) => (
-                  <span key={value} className={classnames({ added, removed, diff: (added || removed) })}>{ value }</span>
+                  <span key={value} className={classnames({ added, removed, diff: (added || removed) })}>{value}</span>
                 ))
-                : value || <em>{ DEFAULT_LABEL }</em>
+                : value || <em>{DEFAULT_LABEL}</em>
             }
           </p>
         );
@@ -288,19 +298,19 @@ const DiffWindow = (props) => {
         return parts.length
           ? (
             <ul>
-              { arrayDiff() }
+              {arrayDiff()}
             </ul>
           )
           : (
             <p>
-              <em>{ DEFAULT_LABEL }</em>
+              <em>{DEFAULT_LABEL}</em>
             </p>
           );
       case 'keywords':
         if (parts.length) {
           return (
             <ul>
-              { arrayDiff() }
+              {arrayDiff()}
             </ul>
           );
         } else if ((value || []).length >= 1) {
@@ -316,7 +326,7 @@ const DiffWindow = (props) => {
         } else {
           return (
             <p>
-              <em>{ DEFAULT_LABEL }</em>
+              <em>{DEFAULT_LABEL}</em>
             </p>
           );
         }
@@ -326,12 +336,12 @@ const DiffWindow = (props) => {
         return parts.length
           ? (
             <ul>
-              { permissiblePurposeDiff() }
+              {permissiblePurposeDiff()}
             </ul>
           )
           : (
             <p>
-              <em>{ DEFAULT_LABEL }</em>
+              <em>{DEFAULT_LABEL}</em>
             </p>
           );
       case 'animal-quantities':
@@ -356,7 +366,7 @@ const DiffWindow = (props) => {
             options={resolvedOptions}
             type={resolvedType}
             value={value}
-            values={{[props.name]: value}}
+            values={{ [props.name]: value }}
             diff={true}
             noComments
           />
@@ -376,8 +386,8 @@ const DiffWindow = (props) => {
       ? (
         <Fragment>
           <Tabs active={active}>
-            <a href="#" onClick={selectTab(0)}>{ labels[versions[0]] }</a>
-            <a href="#" onClick={selectTab(1)}>{ labels[versions[1]] }</a>
+            <a href="#" onClick={selectTab(0)}>{labels[versions[0]]}</a>
+            <a href="#" onClick={selectTab(1)}>{labels[versions[1]]}</a>
           </Tabs>
         </Fragment>
       )
@@ -413,13 +423,13 @@ const DiffWindow = (props) => {
             controls()
           }
           <div className="panel light-grey before">
-            { loading ? <p>Loading...</p> : renderDiff(removed, before, true) }
+            {loading ? <p>Loading...</p> : renderDiff(removed, before, true)}
           </div>
         </div>
         <div className="govuk-grid-column-one-half">
           <h3>Proposed</h3>
           <div className="panel light-grey after">
-            { renderDiff(added, props.value, false) }
+            {renderDiff(added, props.value, false)}
           </div>
         </div>
       </div>
@@ -436,7 +446,7 @@ const DiffWindow = (props) => {
           </div>
           <div className="diff-window-body">
             <h2>{props.label}</h2>
-            { compare() }
+            {compare()}
           </div>
           <div className="diff-window-footer">
             <h3><a href="#" className="float-right close" onClick={toggleModal}>Close</a></h3>

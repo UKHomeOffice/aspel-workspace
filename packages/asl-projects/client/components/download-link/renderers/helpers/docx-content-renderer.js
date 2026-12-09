@@ -1,11 +1,11 @@
 import {Paragraph, TextRun, Indent, Table, Media} from 'docx';
-import { numbering, abstract, PURPLE } from './docx-style-helper'
+import { numbering, abstract, PURPLE } from './docx-style-helper';
 import unified from 'unified';
 import remarkParse from 'remark-parse';
 import get from 'lodash/get';
-import pickBy from "lodash/pickBy";
-import mapValues from "lodash/mapValues";
-import {stripInvalidXmlChars} from "../../../../helpers";
+import pickBy from 'lodash/pickBy';
+import mapValues from 'lodash/mapValues';
+import {stripInvalidXmlChars} from '../../../../helpers';
 
 const applyFilter = (text, filter) => {
     if (typeof text !== 'string') {
@@ -177,24 +177,24 @@ const renderNode = (parent, node, depth = 0, paragraph, numbers, index, options 
                 return;
             }
             addToDoc = !paragraph;
-            paragraph = paragraph || new Paragraph();
+            const paragraphToModify = paragraph || new Paragraph();
             (node.nodes || []).forEach((childNode, childNodeIndex) => {
                 const leaves = childNode.leaves || [childNode];
                 leaves.forEach(leaf => {
                     if (!addToDoc && (index > 0) && childNodeIndex === 0) {
                         text = new TextRun('');
                         text.break().break();
-                        paragraph.addRun(text);
+                        paragraphToModify.addRun(text);
                     }
-                    paragraph.style('body');
-                    appendTextWithLineBreaks(paragraph, leaf.text || '', {
+                    paragraphToModify.style('body');
+                    appendTextWithLineBreaks(paragraphToModify, leaf.text || '', {
                         applyTextFilter,
                         marks: leaf.marks || []
                     });
                 });
             });
             if (addToDoc) {
-                parent.addParagraph(paragraph);
+                parent.addParagraph(paragraphToModify);
             }
             break;
         }
@@ -290,8 +290,8 @@ const tableToMatrix = table => {
   let rowspanStore = {};
   rows.forEach((row, rowIndex) => {
     let spanOffset = 0;
-    row.nodes.forEach((cell, colIndex) => {
-      colIndex += spanOffset;
+    row.nodes.forEach((cell, index) => {
+      let colIndex = index + spanOffset;
       // increase index and offset if previous row rowspan is active for col
       while (get(rowspanStore, colIndex, 0)) {
         spanOffset += 1;
@@ -439,19 +439,20 @@ const addImageDimensions = (values, updateImageDimensions) => {
     }));
   };
 
-  const processTextEditorValue = value => {
-    if ((typeof value !== 'object' && typeof value !== 'string') || value === null) {
-      return Promise.resolve(value);
+  const processTextEditorValue = rawValue => {
+    if ((typeof rawValue !== 'object' && typeof rawValue !== 'string') || rawValue === null) {
+      return Promise.resolve(rawValue);
     }
 
     let valueWasJson = false;
+    let value = rawValue;
 
     if (typeof value === 'string') {
       try {
-        value = JSON.parse(value);
+        value = JSON.parse(rawValue);
         valueWasJson = true;
       } catch (e) {
-        return Promise.resolve(value);
+        return Promise.resolve(rawValue);
       }
     }
 

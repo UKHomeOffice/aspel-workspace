@@ -2083,8 +2083,7 @@ export default () => {
             (project.protocols ?? [])
               .flatMap(protocol => protocol?.speciesDetails ?? [])
               .flatMap(species => species.reuse ?? [])
-              .some(value => value !== 'no')
-          ,
+              .some(value => value !== 'no'),
           intro: 'You are seeing this section because you will be re-using animals during your project. If this is not correct, you can change this in Protocols.',
           fields: [
             {

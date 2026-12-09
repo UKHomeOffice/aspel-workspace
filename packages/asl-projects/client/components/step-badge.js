@@ -41,7 +41,7 @@ export default function StepBadge(props) {
     });
   });
 
-  const field = props.changeFieldPrefix.substr(0, props.changeFieldPrefix.length - 1)
+  const field = props.changeFieldPrefix.substr(0, props.changeFieldPrefix.length - 1);
 
   if (stepIds.includes(props.fields.id) || grantedStepIds.includes(props.fields.id) || firstStepIds.includes(props.fields.id)) {
     let move;

@@ -14,7 +14,7 @@ export const getEnhancedProtocols = createSelector(
 
       displayTitle: protocol.title || 'Untitled Protocol',
       isStandardProtocol: protocol.isStandardProtocol === true
-    }
+    };
     });
   }
 );

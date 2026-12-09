@@ -2,7 +2,7 @@ const { differenceInDays } = require('@ukhomeoffice/asl-components/dayjs');
 const { formatDate: sharedFormatDate } = require('@ukhomeoffice/asl-components/utils');
 const { get, isEqual, mapValues, isPlainObject, omit, castArray, reduce, isUndefined } = require('lodash');
 // "Deprecation of this API has been shelved ... due to [URL's constructor's] inability to handle partial URLs"
-// eslint-disable-next-line node/no-deprecated-api
+// eslint-disable-next-line n/no-deprecated-api
 const { parse } = require('url');
 const qs = require('qs');
 const striptags = require('striptags');

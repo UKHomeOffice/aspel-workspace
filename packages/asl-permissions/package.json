@@ -9,7 +9,7 @@
     "start": "node index.js",
     "dev": "nodemon -r dotenv/config",
     "test": "npm run test:lint && npm run test:unit",
-    "test:lint": "../../node_modules/.bin/eslint .",
+    "test:lint": "eslint .",
     "test:unit": "mocha --recursive"
   },
   "repository": {
@@ -34,9 +34,10 @@
     "redis": "^3.1.1"
   },
   "devDependencies": {
-    "eslint-config-aspel": "file:../eslint-config-aspel",
+    "@eslint/compat": "^2.1.1",
     "dotenv": "^6.0.0",
     "eslint": "^10.2.0",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "eslint-plugin-undocumented-env": "^1.0.0",
     "express": "^4.21.2",
     "knex": "^3.1.0",

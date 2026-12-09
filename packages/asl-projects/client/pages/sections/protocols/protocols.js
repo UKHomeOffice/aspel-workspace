@@ -40,11 +40,11 @@ class Protocol extends PureComponent {
   state = {
     active: !this.props.values.title,
     complete: false
-  }
+  };
 
   toggleActive = () => {
     this.setState({ active: !this.state.active });
-  }
+  };
 
   getProtocolState = () => {
     if (!this.props.editable || !this.props.location.hash) {
@@ -62,14 +62,14 @@ class Protocol extends PureComponent {
     }
 
     return protocolState;
-  }
+  };
 
   isActive = protocolState => {
     if (!protocolState) {
       return false;
     }
     return protocolState.activeProtocol === this.props.values.id;
-  }
+  };
 
   render() {
     const { editable } = this.props;
@@ -157,12 +157,12 @@ export class Protocols extends PureComponent {
     }
 
     this.props.save({ protocols });
-  }
+  };
 
   edit = e => {
     e.preventDefault();
     this.props.retreat();
-  }
+  };
 
   handleAfterAdd = () => {
     this.setState({ addProtocol: false });

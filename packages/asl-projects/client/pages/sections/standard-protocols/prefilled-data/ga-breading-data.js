@@ -126,5 +126,5 @@ If animals show any harmful phenotypes and they are required to achieve the proj
       }
     ]
   };
-}
+};
 

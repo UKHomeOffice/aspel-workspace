@@ -64,11 +64,11 @@ class Review extends React.Component {
     }
 
     const showComments = !this.props.noComments && this.props.type !== 'repeater';
-    const changed = (changedFromFirst && !parentAddedFromFirst)
-      || (changedFromLatest && !parentAddedFromLatest)
-      || (changedFromGranted && !parentAddedFromGranted);
+    const changed = (changedFromFirst && !parentAddedFromFirst) ||
+      (changedFromLatest && !parentAddedFromLatest) ||
+      (changedFromGranted && !parentAddedFromGranted);
     const showChanges = !hideChanges && changed;
-    const showDiffWindow = this.props.readonly && showChanges
+    const showDiffWindow = this.props.readonly && showChanges;
 
     if (this.props.type === 'comments-only' && showComments) {
       return <Comments
@@ -147,8 +147,8 @@ const mapStateToProps = (state, ownProps) => {
   const protocolRegex = /^protocols\.(?<protocolId>[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12})\./;
   const stepRegex = /^protocols\.[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}\.steps\.(?<stepId>[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12})\./;
 
-  const protocolId = protocolRegex.exec(key)?.groups?.protocolId
-  const stepId = stepRegex.exec(key)?.groups?.stepId
+  const protocolId = protocolRegex.exec(key)?.groups?.protocolId;
+  const stepId = stepRegex.exec(key)?.groups?.stepId;
 
   const parentAddedFromFirst =
     (protocolId && firstAdded.includes(`protocols.${protocolId}`)) ||

@@ -29,13 +29,13 @@ export default function ChangedBadge({ primaryField, fields = [primaryField], ch
   // If a protocol or step are new, a new/added badge is displayed at the
   // protocol or step level, and nested fields do not show a badge.
   const isParentProtocolOrStepInAdditions = (source) => {
-    return (protocolId &&source.includes(`protocols.${protocolId}`))
-      || (stepId && source.includes(`protocols.${protocolId}.steps.${stepId}`));
+    return (protocolId && source.includes(`protocols.${protocolId}`)) ||
+      (stepId && source.includes(`protocols.${protocolId}.steps.${stepId}`));
   };
 
   if (changedFromLatest || sourceIncludes(latestChanges)) {
     if (isParentProtocolOrStepInAdditions(latestAdded)) {
-      return null
+      return null;
     } else if (primaryField && sourceIncludes(latestAdded, primaryField)) {
       return <span className="badge changed">{noLabel ? '' : 'new'}</span>;
     } else {
@@ -45,7 +45,7 @@ export default function ChangedBadge({ primaryField, fields = [primaryField], ch
 
   if (changedFromGranted || sourceIncludes(grantedChanges)) {
     if (isParentProtocolOrStepInAdditions(grantedAdded)) {
-      return null
+      return null;
     } else if (primaryField && sourceIncludes(grantedAdded, primaryField)) {
       return <span className="badge">{noLabel ? '' : 'added'}</span>;
     } else {
@@ -55,7 +55,7 @@ export default function ChangedBadge({ primaryField, fields = [primaryField], ch
 
   if (changedFromFirst || sourceIncludes(firstChanges)) {
     if (isParentProtocolOrStepInAdditions(firstAdded)) {
-      return null
+      return null;
     } else if (primaryField && sourceIncludes(firstAdded, primaryField)) {
       return <span className="badge">{noLabel ? '' : 'added'}</span>;
     } else {

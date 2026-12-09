@@ -47,7 +47,8 @@
   "devDependencies": {
     "eslint-config-aspel": "file:../eslint-config-aspel",
     "dotenv": "^6.0.0",
-    "eslint": "^8.26.0",
+    "@eslint/compat": "^2.1.1",
+    "eslint": "^10.2.0",
     "eslint-plugin-undocumented-env": "^1.0.0",
     "knex": "^3.1.0",
     "mocha": "^11.3.0",

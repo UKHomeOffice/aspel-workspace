@@ -160,7 +160,8 @@ const ProtocolSections = ({ sections, protocolState, editable, newComments, ...p
                 getSection(section, {
                   ...props,
                   protocolState,
-                  editable, ...sections[section],
+                  editable,
+...sections[section],
                   sectionsLength: size(sections),
                   sectionIndex,
                   newComments

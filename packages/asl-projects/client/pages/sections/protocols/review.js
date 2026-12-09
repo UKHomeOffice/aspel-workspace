@@ -10,7 +10,7 @@ class ProtocolsReview extends PureComponent {
   onCompleteChange = complete => {
     this.props.save('protocols-complete', complete);
     this.props.exit();
-  }
+  };
 
   render() {
     const { complete, readonly, isLegacy, ...props } = this.props;

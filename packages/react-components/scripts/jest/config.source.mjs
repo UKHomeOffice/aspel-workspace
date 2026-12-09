@@ -20,8 +20,7 @@ export default {
   },
   moduleNameMapper: moduleNameMapper,
   snapshotSerializers: [
-    "jest-serializer-html",
-    "enzyme-to-json/serializer"
+    "jest-serializer-html"
   ],
   testEnvironment: 'jest-environment-jsdom',
   transform: {

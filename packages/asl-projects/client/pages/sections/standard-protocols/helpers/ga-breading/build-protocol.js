@@ -32,9 +32,9 @@ export const BuildProtocol = (protocolTemplate, project) => {
       const speciesMatch = allSpecies.find(s => s?.value === speciesValue);
 
       // Find matching template - create fresh object
-      const matchingTemplate = templateSpeciesDetails.find(sd => sd?.species === speciesValue)
-        || templateSpeciesDetails[0]
-        || {};
+      const matchingTemplate = templateSpeciesDetails.find(sd => sd?.species === speciesValue) ||
+        templateSpeciesDetails[0] ||
+        {};
 
       // Return a brand new object every time
       return {
@@ -112,9 +112,9 @@ export const BuildProtocol = (protocolTemplate, project) => {
     gaas: Boolean(data.gaas),
     'gaas-types': data.gaasTypes ?? '',
     'gaas-harmful': Boolean(data.gaasHarmful),
-    'continued-use-relevant-project' : data.continuedUseRelevantProject ?? '',
+    'continued-use-relevant-project': data.continuedUseRelevantProject ?? '',
     'non-schedule-1': Boolean(data.nonSchedule1),
-    "experience-complete": true,
+    'experience-complete': true,
     'experience-summary': data.experienceSummary ?? '',
     'experience-endpoints': data.experienceEndpoints ?? '',
     'outputs': data.outputs ?? '',

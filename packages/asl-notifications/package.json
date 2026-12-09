@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "nodemon -r dotenv/config index.js",
     "test": "npm run test:lint && npm run test:unit",
-    "test:lint": "../../node_modules/.bin/eslint .",
+    "test:lint": "eslint .",
     "pretest:unit": "NODE_ENV=test npm run migrate",
     "test:unit": "NODE_ENV=test mocha ./test --recursive --exit --timeout 10000",
     "migrate": "DATABASE_NAME=asl-test knex migrate:latest --knexfile ../../node_modules/@asl/schema/knexfile.js",
@@ -24,9 +24,10 @@
   },
   "homepage": "https://github.com/UKHomeOffice/asl-notifications#readme",
   "devDependencies": {
-    "eslint-config-aspel": "file:../eslint-config-aspel",
+    "@eslint/compat": "^2.1.1",
     "dotenv": "^6.2.0",
     "eslint": "^10.2.0",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
     "eslint-plugin-undocumented-env": "^1.0.0",
     "knex": "^3.1.0",
     "mocha": "^11.7.1",

@@ -9,7 +9,7 @@ import every from 'lodash/every';
 import ReactMarkdown from 'react-markdown';
 import { FEATURE_FLAG_STANDARD_PROTOCOLS } from '@asl/service/ui/feature-flag';
 // ASL-5081/5082/5108: local field components add aria-describedby (hint AND
-// error) to the control/fieldset - upstream associates neither (date) or only
+// error) to the control/fieldset - upstream associates neither (date) nor only
 // the hint. Drop-in subclasses; all other behaviour is inherited.
 import { CheckboxGroup, DateInput, Input, RadioGroup, Select, TextArea } from '@ukhomeoffice/asl-components';
 import RAPlaybackHint from './ra-playback-hint';
@@ -96,15 +96,15 @@ class Field extends Component {
 
   state = {
     value: this.props.value
-  }
+  };
 
   onFieldChange = value => {
     this.setState({ value }, this.save);
-  }
+  };
 
   save = () => {
     this.onChange(this.state.value);
-  }
+  };
 
   onChange = value => {
     return Promise.resolve()
@@ -117,7 +117,7 @@ class Field extends Component {
       .catch(err => {
         this.props.throwError(err.message || 'Something went wrong');
       });
-  }
+  };
 
   mapOptions(options = []) {
     return resolveVisibleOptions(options, this.props)
@@ -433,9 +433,8 @@ class Field extends Component {
 }
 
 const mapStateToProps = ({ project, settings, application, static: { keycloakRoles = [] } = {} }, { name, conditional, optionsFromSettings, options, value, onFieldChange }) => {
-  options = optionsFromSettings ? settings[optionsFromSettings] : options;
   return {
-    options,
+    options: optionsFromSettings ? settings[optionsFromSettings] : options,
     project,
     showChanges: !!onFieldChange && application && !application.newApplication,
     value: !isUndefined(value) ? value : project && project[name],
