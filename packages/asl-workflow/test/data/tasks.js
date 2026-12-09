@@ -5,8 +5,13 @@ const dayJs = require('@ukhomeoffice/asl-components/dayjs');
 
 const { formatIsoDate } = dayJs;
 
+const now = dayJs();
+let seq = 0;
+
+// fractional days are rounded by dayjs, and identical timestamps give non-deterministic sort order,
+// so use hours and offset each seed by 1ms so that earlier seeds are always newer
 const generateDates = daysAgo => {
-  const date = dayJs().subtract(daysAgo, 'days').toISOString();
+  const date = now.subtract(daysAgo * 24, 'hours').subtract(seq++, 'milliseconds').toISOString();
   return {
     createdAt: date,
     updatedAt: date
