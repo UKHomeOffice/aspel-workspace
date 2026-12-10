@@ -29,7 +29,6 @@ permissions:
 jobs:
   public-ui:
     name: Build, scan and push aspel-public-ui
-    if: github.repository_owner == 'Home-Office-Digital'
     runs-on: ubuntu-latest
     env:
       MODULE: packages/asl
