@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from 'enzyme';
+import { render } from '@testing-library/react';
 import { CheckboxGroup } from 'ho-react-components';
 
 const EXAMPLE_OPTIONS = [
@@ -17,43 +17,45 @@ const EXAMPLE_OPTIONS = [
     reveal: <p className="revealed">Hello</p>
   }
 ];
+const checkedInputs = container => Array.from(container.querySelectorAll('input')).filter(i => i.checked);
+
 describe('CheckboxGroup', () => {
 
   it('renders checkboxes', () => {
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
       label="test"
       name="date"
       options={EXAMPLE_OPTIONS}
       value={[ 1, 2 ]}
     />);
-    expect(rendered.find('input[type="checkbox"]').length).toEqual(3);
-    expect(rendered.find('input[checked]').length).toEqual(2);
-    expect(rendered.find('input[checked]').eq(0).attr('value')).toEqual('1');
-    expect(rendered.find('input[checked]').eq(1).attr('value')).toEqual('2');
+    expect(container.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
+    expect(checkedInputs(container)).toHaveLength(2);
+    expect(checkedInputs(container)[0].value).toEqual('1');
+    expect(checkedInputs(container)[1].value).toEqual('2');
   });
 
   it('should not render reveals if `initialHideReveals` is true', () => {
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
       label="test"
       name="date"
       options={EXAMPLE_OPTIONS}
       value={1}
       initialHideReveals={true}
     />);
-    expect(rendered.find('.govuk-reveal').length).toEqual(0);
-    expect(rendered.find('p.revealed').length).toEqual(0);
+    expect(container.querySelectorAll('.govuk-reveal')).toHaveLength(0);
+    expect(container.querySelectorAll('p.revealed')).toHaveLength(0);
   });
 
   it('should render reveals if `initialHideReveals` is false', () => {
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
       label="test"
       name="date"
       options={EXAMPLE_OPTIONS}
       value={1}
       initialHideReveals={false}
     />);
-    expect(rendered.find('.govuk-reveal').length).toEqual(1);
-    expect(rendered.find('p.revealed').length).toEqual(1);
+    expect(container.querySelectorAll('.govuk-reveal')).toHaveLength(1);
+    expect(container.querySelectorAll('p.revealed')).toHaveLength(1);
   });
 
   it('should render a divider', () => {
@@ -74,15 +76,15 @@ describe('CheckboxGroup', () => {
         value: 3,
       }
     ];
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
         label="test"
         name="date"
         options={options}
         value={1}
         initialHideReveals={false}
     />);
-    expect(rendered.find('.govuk-checkboxes__divider').length).toEqual(1);
-    expect(rendered.find('.govuk-checkboxes__divider').text()).toEqual('or');
+    expect(container.querySelectorAll('.govuk-checkboxes__divider')).toHaveLength(1);
+    expect(container.querySelector('.govuk-checkboxes__divider').textContent).toEqual('or');
   })
 
   it('should render a divider with a long name and custom class', () => {
@@ -105,19 +107,19 @@ describe('CheckboxGroup', () => {
         value: 3,
       }
     ];
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
         label="test"
         name="date"
         options={options}
         value={1}
         initialHideReveals={false}
     />);
-    expect(rendered.find('.govuk-checkboxes__divider-wide').length).toEqual(1);
-    expect(rendered.find('.govuk-checkboxes__divider-wide').text()).toEqual('Or select each that applies:');
+    expect(container.querySelectorAll('.govuk-checkboxes__divider-wide')).toHaveLength(1);
+    expect(container.querySelector('.govuk-checkboxes__divider-wide').textContent).toEqual('Or select each that applies:');
   })
 
   it('renders a default hint wrapper', () => {
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
         label="test"
         name="date"
         options={[
@@ -131,11 +133,11 @@ describe('CheckboxGroup', () => {
         hint='Hint in a span'
     />);
 
-    expect(rendered.find('span#date-hint.govuk-hint').text()).toEqual('Hint in a span');
+    expect(container.querySelector('span#date-hint.govuk-hint').textContent).toEqual('Hint in a span');
   })
 
   it('should render a custom hint wrapper', () => {
-    const rendered = render(<CheckboxGroup
+    const { container } = render(<CheckboxGroup
         label="test"
         name="date"
         options={[
@@ -150,7 +152,7 @@ describe('CheckboxGroup', () => {
         hintWrapper={({id, children}) => <div id={id}>{children}</div>}
     />);
 
-    expect(rendered.find('div#date-hint > p').text()).toEqual('Hint in a paragraph');
+    expect(container.querySelector('div#date-hint > p').textContent).toEqual('Hint in a paragraph');
   })
 
 });

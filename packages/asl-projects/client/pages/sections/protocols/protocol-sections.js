@@ -21,7 +21,7 @@ import { isStandardProtocolMode } from '../../../helpers';
 class ProtocolSections extends PureComponent {
   state = {
     expanded: this.props.editable && !this.props.values.deleted && (this.props.protocolState || !this.props.values.complete)
-  }
+  };
 
   delete = e => {
     e.preventDefault();
@@ -29,36 +29,36 @@ class ProtocolSections extends PureComponent {
       this.props.removeItem()
         .then(() => this.setState({ expanded: false }));
     }
-  }
+  };
 
   setCompleted = value => {
     this.props.updateItem({ complete: value });
     this.setState({ expanded: !value });
-  }
+  };
 
   toggleExpanded = () => {
     this.props.keepAlive();
     this.setState({
       expanded: !this.state.expanded
     });
-  }
+  };
 
   toggleActive = e => {
     e.preventDefault();
     this.props.onToggleActive();
-  }
+  };
 
   moveUp = e => {
     e.preventDefault();
     e.stopPropagation();
     this.props.moveUp();
-  }
+  };
 
   moveDown = e => {
     e.preventDefault();
     e.stopPropagation();
     this.props.moveDown();
-  }
+  };
 
   render() {
     const {

@@ -53,7 +53,8 @@ const serialiseValue = value => {
   return value.toJSON();
 };
 
-const normaliseValue = value => {
+const normaliseValue = rawValue => {
+  let value = rawValue;
   // bugfix ASSB-1292 - for PPL transfers between holders: when the user removes a value from the form the value is set to the string null rather than the value null
   // this is a temporary fix so the user is unblocked whilst I look for the cause
   if (value === 'null') value = null;
@@ -120,7 +121,7 @@ class TextEditor extends Component {
     } catch (err) {
       this.props.throwError(err.message || 'Something went wrong');
     }
-  }
+  };
 
   query = (func, ...args) => {
     if (!this.editor) {
@@ -130,7 +131,7 @@ class TextEditor extends Component {
       throw new Error(`Query "${func}" is not defined`);
     }
     return this.editor[func](...args);
-  }
+  };
 
   render() {
     const { value } = this.state;

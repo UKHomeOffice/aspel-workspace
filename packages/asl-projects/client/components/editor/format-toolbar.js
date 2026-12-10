@@ -20,7 +20,7 @@ class FormatToolbar extends Component {
   hasMark = type => {
     const { value } = this.props;
     return value.activeMarks.some(mark => mark.type === type);
-  }
+  };
 
   renderBlockButton = (type, IconComponent, tooltip) => {
     const isActive = this.props.query('hasBlock', type);
@@ -53,7 +53,7 @@ class FormatToolbar extends Component {
         <IconComponent size={24} />
       </button>
     );
-  }
+  };
 
   renderMarkButton = (type, IconComponent, tooltip) => {
     const isActive = this.hasMark(type);
@@ -67,7 +67,7 @@ class FormatToolbar extends Component {
         <IconComponent size={24} />
       </button>
     );
-  }
+  };
 
   onClickMark = (event, type) => {
     event.preventDefault();
@@ -77,17 +77,17 @@ class FormatToolbar extends Component {
   onClickBlock = (event, type) => {
     event.preventDefault();
     this.props.command('toggleBlock', type);
-  }
+  };
 
   onClickImage = event => {
     event.preventDefault();
     this.props.command('onClickImage', event);
-  }
+  };
 
   command = (action, ...args) => event => {
     event.preventDefault();
     this.props.command(action, ...args);
-  }
+  };
 
   renderTableToolbar() {
     return this.props.inTable
@@ -107,7 +107,7 @@ class FormatToolbar extends Component {
           title="Insert table"
           aria-label="Insert table"
         >
-          <FaTable  size={24} />
+          <FaTable size={24} />
         </button>
       );
   }
@@ -166,7 +166,7 @@ class FormatToolbar extends Component {
       this.props.command('unwrapBlocks');
       this.props.command('clearMarks');
     }
-  }
+  };
 
   renderClearFormattingButton() {
     return (

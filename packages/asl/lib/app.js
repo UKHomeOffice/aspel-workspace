@@ -77,7 +77,7 @@ module.exports = settings => {
     if (!/^[\w-]+(\.[\w-]*)*$/.test(param)) {
       return next(new NotFoundError());
     }
-    // eslint-disable-next-line handle-callback-err
+    // eslint-disable-next-line n/handle-callback-err
     jwt.verify(param, settings.jwt, (err, token) => {
       req.invitation = token;
       next();

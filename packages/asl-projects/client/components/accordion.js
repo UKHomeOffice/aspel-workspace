@@ -6,15 +6,12 @@ class Accordion extends React.Component {
 
   static defaultProps = {
     scrollToActive: false
-  }
+  };
 
   constructor(props) {
     super(props);
     const open = this.props.children.map((child, i) => {
-      if (i === this.props.open) {
-        return true;
-      }
-      return false;
+      return i === this.props.open;
     });
     this.state = { open };
   }
@@ -43,7 +40,7 @@ class Accordion extends React.Component {
       return this.setState({ open: this.state.open.map(() => false) });
     }
     return this.setState({ open: this.state.open.map(() => true) });
-  }
+  };
 
   advance(i) {
     this.toggle(i);

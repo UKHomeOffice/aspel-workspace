@@ -17,8 +17,8 @@ import {
   resolveVisibleOptions,
   stringifyResolvedValue
 } from '../../../helpers/field-resolution';
-import { addStyles, renderHorizontalRule, addPageNumbers } from './helpers/docx-style-helper'
-import { renderMarkdown as renderMarkdownContent, renderText as renderTextShared, renderTextEditor as renderTextEditorShared, renderNull as renderNullShared, customNodeRenderers, addImageDimensions} from './helpers/docx-content-renderer'
+import { addStyles, renderHorizontalRule, addPageNumbers } from './helpers/docx-style-helper';
+import { renderMarkdown as renderMarkdownContent, renderText as renderTextShared, renderTextEditor as renderTextEditorShared, renderNull as renderNullShared, customNodeRenderers, addImageDimensions} from './helpers/docx-content-renderer';
 
 export default (application, sections, values, updateImageDimensions) => {
   const document = new Document();
@@ -120,13 +120,13 @@ export default (application, sections, values, updateImageDimensions) => {
   };
 
   const renderPermissiblePurpose = (doc, field, value, values) => {
-    value = value = Array.isArray(value) ? value : [value];
+    const array = Array.isArray(value) ? value : [value];
     const children = values[field.options.find(opt => opt.reveal).reveal.name] || [];
-    if (!value.length && !children.length) {
+    if (!array.length && !children.length) {
       return renderNull(doc);
     }
 
-    field.options.filter(opt => value.includes(opt.value) || (opt.reveal && children.length)).forEach(opt => {
+    field.options.filter(opt => array.includes(opt.value) || (opt.reveal && children.length)).forEach(opt => {
       const text = new TextRun(opt.label).size(24);
       const paragraph = new Paragraph();
       paragraph.style('body').bullet();
@@ -143,11 +143,11 @@ export default (application, sections, values, updateImageDimensions) => {
   };
 
   const renderSelector = (doc, field, value, values, project, noSeparator) => {
-    value = Array.isArray(value) ? value : [value];
+    let array = Array.isArray(value) ? value : [value];
 
     if (field.type === 'objective-selector') {
       const options = (project.objectives || []).map(o => o.title);
-      value = value.filter(v => options.includes(v));
+      array = array.filter(v => options.includes(v));
     }
 
     if (field.type === 'location-selector') {
@@ -157,22 +157,21 @@ export default (application, sections, values, updateImageDimensions) => {
         ...(project.establishments || []).map(e => e.name || e['establishment-name']),
         ...(project.polesList || []).map(p => p.title)
       ];
-      value = value.filter(v => options.includes(v));
+      array = array.filter(v => options.includes(v));
     }
 
-    if (!value.length) {
+    if (!array.length) {
       return renderNull(doc);
     }
 
     if (field.options) {
-      value = value.filter(v => findSelectedOption(field.options, v));
+      array = array.filter(v => findSelectedOption(field.options, v));
     }
 
-    value.forEach(item => {
-      const opt = findSelectedOption(field.options || [], item);
-      if (opt) {
-        item = opt.label;
-      }
+    array.forEach(rawItem => {
+      const opt = findSelectedOption(field.options || [], rawItem);
+      const item = opt ? opt.label : rawItem;
+
       let text = new TextRun(item).size(24);
       const paragraph = new Paragraph();
       paragraph.style('body').bullet();
@@ -195,10 +194,6 @@ export default (application, sections, values, updateImageDimensions) => {
       applyTextFilter: stripInvalidXmlChars,
       separator: noSeparator ? null : d => renderHorizontalRule(d)
     });
-  };
-
-  const renderDeclaration = (/*doc, field, values, value*/) => {
-
   };
 
   const renderDuration = (doc, value) => {
@@ -262,8 +257,8 @@ export default (application, sections, values, updateImageDimensions) => {
 
   };
 
-  const renderField = (doc, field, values, project, noSeparator) => {
-    project = project || values;
+  const renderField = (doc, field, values, maybeProject, noSeparator) => {
+    const project = maybeProject || values;
     const fieldContext = getFieldContext(field, values, project);
     const type = resolveFieldValue(field.type, fieldContext);
     const resolvedField = {
@@ -512,8 +507,8 @@ export default (application, sections, values, updateImageDimensions) => {
     });
   };
 
-  const renderDocument = (sections, values) => {
-    values = values || {};
+  const renderDocument = (sections, rawValues) => {
+    const values = rawValues || {};
     const exportedOn = formatDate(new Date(), DATE_FORMAT.long);
     const primaryEstablishment = application.establishment.name;
 

@@ -1,8 +1,0 @@
-extends:
-  - "aspel"
-
-parserOptions:
-  ecmaVersion: 2020
-
-globals:
-  fetch: readonly

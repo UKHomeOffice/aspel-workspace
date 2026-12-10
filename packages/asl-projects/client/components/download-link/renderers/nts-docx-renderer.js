@@ -23,7 +23,7 @@ import {
 } from './helpers/docx-content-renderer';
 import { descriptions as raReasonsDescriptions } from '@asl/projects/client/components/ra-reasons';
 import { formatDate, DATE_FORMAT } from '@ukhomeoffice/asl-components/src/utils';
-import { stripInvalidXmlChars } from "../../../helpers";
+import { stripInvalidXmlChars } from '../../../helpers';
 
 export default async function ntsDocxRenderer(opts) {
   const {
@@ -51,7 +51,7 @@ export default async function ntsDocxRenderer(opts) {
     renderMarkdownContent(document, markdown, style, {}, true);
   };
 
-  const renderTextEditor = (value, noSeparator) => {
+  const renderTextEditor = (value) => {
     if (value) {
       return renderTextEditorShared(document, value, {
         onStringFallback: (doc, val) => renderText(val),
@@ -133,7 +133,7 @@ export default async function ntsDocxRenderer(opts) {
     options = options?.sort((a, b) =>
       a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' })
     );
-    options?.forEach((opt, i) => {
+    options?.forEach((opt) => {
       const p = new Paragraph();
       p.style('body');
       p.addRun(new TextRun(opt ? opt.label : String(opt.value)));
@@ -142,11 +142,11 @@ export default async function ntsDocxRenderer(opts) {
         const matchingOptions = opt?.reveal?.options?.filter(child =>
           nestedSelected.includes(child.value)
         ) || [];
-        matchingOptions.forEach((opt, i) => {
+        matchingOptions.forEach((opt) => {
           const p = new Paragraph();
           p.style('body');
           p.addRun(new TextRun(opt ? opt.label : String(opt.value)));
-          document.addParagraph(p)
+          document.addParagraph(p);
         });
       }
     });
@@ -287,7 +287,7 @@ export default async function ntsDocxRenderer(opts) {
 
     // Format ISO string to '21 January 2031' format
     const raDate = hasRaDate
-      ? formatDate(application.raDate, DATE_FORMAT.long): null;
+      ? formatDate(application.raDate, DATE_FORMAT.long) : null;
 
     const content = Mustache.render(field.content, { raDate, hasRaDate });
     renderMarkdown(content, 'body');
@@ -350,7 +350,7 @@ export default async function ntsDocxRenderer(opts) {
       }
       default: {
         const value = version[field.name];
-        if(field.heading && value === undefined) {
+        if (field.heading && value === undefined) {
           return;
         }
         return renderTextEditor(value);

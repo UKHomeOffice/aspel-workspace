@@ -43,9 +43,9 @@ export const canRestoreDeletedStep = (step = {}, standardProtocolsEnabled) => {
 
   const flagEnabled = standardProtocolsEnabled ?? step?.standardProtocolsEnabled ?? true;
 
-  return flagEnabled
-    && step?.isStandardProtocol === true
-    && step?.standardProtocolType === 'standard';
+  return flagEnabled &&
+    step?.isStandardProtocol === true &&
+    step?.standardProtocolType === 'standard';
 };
 
 export const removeNewDeleted = (steps, previousSteps = [], keepNewDeleted = false, shouldKeepDeletedStep) => {
@@ -96,11 +96,12 @@ export const getTruncatedStepTitle = (step, numCharacters) => {
   return title.substring(0, Math.min(title.length, numCharacters));
 };
 
-export const getStepTitle = (title, untitled = <em>Untitled step</em>) => {
-  if (!title) {
+export const getStepTitle = (rawTitle, untitled = <em>Untitled step</em>) => {
+  if (!rawTitle) {
     return untitled;
   }
 
+  let title = rawTitle;
   if (typeof title === 'string') {
     try {
       title = JSON.parse(title);

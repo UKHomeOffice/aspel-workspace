@@ -2,8 +2,8 @@ import React from 'react';
 import { useSelector } from 'react-redux';
 import { DATE_FORMAT } from '@ukhomeoffice/asl-constants';
 import aslComponentUtils from '@ukhomeoffice/asl-components/utils.js';
-import { getStatus, getTrainingRecord } from '../helpers/trainingRecordsComparison';
-import TrainingRecordModal from './trainingRecordsModal';
+import { getStatus, getTrainingRecord } from '../helpers/training-records-comparison';
+import TrainingRecordModal from './training-records-modal';
 
 const { formatDate } = aslComponentUtils;
 const DEFAULT_LABEL = '-';
