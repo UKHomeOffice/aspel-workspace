@@ -80,7 +80,7 @@ jobs:
       # Inlined rather than using the shared build-scan-push workflow, which cannot pass build args
       - name: Build Docker image
         if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ env.MODULE }}/Dockerfile
@@ -101,7 +101,7 @@ jobs:
 
       - name: Assume AWS role
         if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ env.ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
