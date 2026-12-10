@@ -1,6 +1,3 @@
-const configure = require('enzyme').configure;
-const Adapter = require('enzyme-adapter-react-16');
+require('@testing-library/jest-dom');
 
 process.env.BABEL_ENV='test'
-
-configure({ adapter: new Adapter() });

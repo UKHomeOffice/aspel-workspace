@@ -510,8 +510,8 @@ export const isEditableStandardProtocolMode = (values = {}, standardProtocolsEna
 };
 
 export const isProtocolPlaybackMode = (values = {}, standardProtocolsEnabled) => {
-  return isStandardProtocolMode(values, standardProtocolsEnabled)
-    || isEditableStandardProtocolMode(values, standardProtocolsEnabled);
+  return isStandardProtocolMode(values, standardProtocolsEnabled) ||
+    isEditableStandardProtocolMode(values, standardProtocolsEnabled);
 };
 
 export const calculateProtocolContext = (

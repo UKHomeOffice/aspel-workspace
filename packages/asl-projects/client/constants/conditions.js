@@ -26,7 +26,7 @@ const isImportExportRequired = project => {
   ];
   return (!!intersection(nopes, project.species).length || !!intersection(nopes.map(n => (species.find(s => s.value === n) || {}).label), project['species-other']).length) &&
     some(project.protocols, protocol => protocol.gaas);
-}
+};
 
 export default {
   protocol: {

@@ -34,24 +34,24 @@ describe('normaliseValue', () => {
 
   it('normalises a Slate.js rich text object with paragraphs', () => {
     const richText = {
-      "object": "value",
-      "document": {
-        "data": {},
-        "nodes": [
+      'object': 'value',
+      'document': {
+        'data': {},
+        'nodes': [
           {
-            "data": {},
-            "type": "paragraph",
-            "nodes": [
+            'data': {},
+            'type': 'paragraph',
+            'nodes': [
               {
-                "text": "Text",
-                "marks": [],
-                "object": "text"
+                'text': 'Text',
+                'marks': [],
+                'object': 'text'
               }
             ],
-            "object": "block"
+            'object': 'block'
           }
         ],
-        "object": "document"
+        'object': 'document'
       }
     };
     assert.strictEqual(normaliseValue(richText), 'Text');

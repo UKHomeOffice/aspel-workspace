@@ -59,7 +59,7 @@ class Step extends Component {
       this.props.updateReusable(false);
       this.props.removeItem();
     }
-  }
+  };
 
   scrollToPrevious = () => {
     const index = this.props.index ? this.props.index - 1 : 0;
@@ -68,26 +68,26 @@ class Step extends Component {
       top: step.offsetTop,
       left: 0
     });
-  }
+  };
 
   scrollToStep = () => {
     window.scrollTo({
       top: this.step.current.offsetTop,
       left: 0
     });
-  }
+  };
 
   saveStep = e => {
     e.preventDefault();
     this.props.updateItem({ completed: true, existingValues: undefined, addExisting: undefined });
     this.scrollToStep();
-  }
+  };
 
   editStep = e => {
     e.preventDefault();
     this.setCompleted(false);
     this.scrollToStep();
-  }
+  };
 
   editThisStep = e => {
     const editFlagApplied = this.props.values.reference && this.props.values.reference.slice(-8) === '(edited)';
@@ -95,37 +95,37 @@ class Step extends Component {
     e.preventDefault();
     this.props.updateItem({ completed: false, reference: this.props.values.reference ? newReference : null, reusableStepId: uuid(), saved: false, existingValues: cloneDeep(this.props.values) });
     this.scrollToStep();
-  }
+  };
 
   editReusableStep = e => {
     e.preventDefault();
     this.props.updateItem({ completed: false, existingValues: cloneDeep(this.props.values) });
     this.scrollToStep();
-  }
+  };
 
   cancelItem = e => {
     e.preventDefault();
     this.props.updateItem({ ...(cloneDeep(this.props.values.existingValues)), existingValues: undefined, completed: true });
     this.scrollToStep();
-  }
+  };
 
   setCompleted = completed => {
     this.props.updateItem({ completed });
-  }
+  };
 
   moveUp = e => {
     e.preventDefault();
     e.stopPropagation();
     this.props.updateReusable(false);
     this.props.moveUp();
-  }
+  };
 
   moveDown = e => {
     e.preventDefault();
     e.stopPropagation();
     this.props.updateReusable(false);
     this.props.moveDown();
-  }
+  };
 
   isOldStep = previousSteps => {
     let stepIds = [];
@@ -133,7 +133,7 @@ class Step extends Component {
       protocol.forEach(step => stepIds.push(step.id));
     });
     return stepIds.includes(this.props.values.id);
-  }
+  };
 
   componentDidMount() {
     if (this.props.protocolState && !isUndefined(this.props.protocolState.sectionItem)) {

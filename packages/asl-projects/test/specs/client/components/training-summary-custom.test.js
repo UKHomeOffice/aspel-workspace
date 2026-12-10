@@ -1,3 +1,4 @@
+import React from 'react';
 import assert from 'assert';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Provider } from 'react-redux';

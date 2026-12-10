@@ -21,7 +21,7 @@ const renderChildren = (children) => (
 );
 
 // todo: error handled in layout, but not in the view, currently automatically rendering the error page.
-// eslint-disable-next-line handle-callback-err
+// eslint-disable-next-line n/handle-callback-err
 const Layout = ({
   error,
   children,

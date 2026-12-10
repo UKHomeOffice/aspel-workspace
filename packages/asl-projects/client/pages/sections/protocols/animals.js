@@ -56,11 +56,11 @@ export function filterSpeciesByActive(protocol, project) {
 class Animal extends Component {
   state = {
     expanded: true
-  }
+  };
 
   toggleExpanded = () => {
     this.setState({ expanded: !this.state.expanded });
-  }
+  };
 
   render() {
     const { prefix, fields, values, updateItem, editable, deleted } = this.props;
@@ -100,7 +100,7 @@ class Animal extends Component {
 class Animals extends Component {
   state = {
     adding: false
-  }
+  };
 
   getItems = () => {
     const { project } = this.props;
@@ -109,27 +109,27 @@ class Animals extends Component {
 
     species.forEach(item => {
       const precodedSpecies = flatten(values(SPECIES)).find(f => f.value === item);
-      let value;
+      let value, label;
 
       if (precodedSpecies) {
         value = precodedSpecies.value;
-        item = precodedSpecies.label;
+        label = precodedSpecies.label;
         const matchingValue = speciesDetails.find(sd => sd.value === value);
         // item is already in list - make sure it has the right label
         if (matchingValue) {
-          matchingValue.name = item;
+          matchingValue.name = label;
           return;
         }
       }
 
-      if (some(speciesDetails, sd => sd.name === item)) {
+      if (some(speciesDetails, sd => sd.name === label)) {
         return;
       }
-      speciesDetails.push({ name: item, id: uuid(), value });
+      speciesDetails.push({ name: label, id: uuid(), value });
     });
 
     return filterSpeciesByActive({ speciesDetails, species }, project);
-  }
+  };
 
   render() {
 

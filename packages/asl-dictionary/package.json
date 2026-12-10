@@ -24,7 +24,9 @@
     "@ukhomeoffice:registry": "https://npm.pkg.github.com"
   },
   "devDependencies": {
-    "eslint": "^8.27.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.2.0",
+    "globals": "^17.0.0"
   },
   "dependencies": {
     "uuid": "^13.0.2"
