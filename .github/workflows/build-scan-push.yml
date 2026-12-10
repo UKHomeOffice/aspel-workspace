@@ -1,0 +1,122 @@
+name: build-scan-push
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/**'
+      - 'ci/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.npmrc'
+      - '.github/workflows/build-scan-push.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22.14.0'
+  AWS_REGION: eu-west-2
+  AWS_ECR_ACCOUNT_ID: "428657999721"
+  ROLE_TO_ASSUME: arn:aws:iam::428657999721:role/cc-aspel-ecr-push-oidc-role
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  public-ui:
+    name: Build, scan and push aspel-public-ui
+    if: github.repository_owner == 'Home-Office-Digital'
+    runs-on: ubuntu-latest
+    env:
+      MODULE: packages/asl
+      IMAGE_NAME: aspel/aspel-public-ui
+    outputs:
+      pushed: ${{ steps.changeset.outputs.changed != 'false' }}
+      image: ${{ env.IMAGE_NAME }}
+      tag: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js version ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Changeset
+        id: changeset
+        uses: ./.github/actions/changeset
+        with:
+          module: ${{ env.MODULE }}
+
+      - name: Install
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        run: npm ci --workspace asl
+
+      # Runs lint (eslint) and the dedupe check
+      - name: Run tests
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        run: npm run test --workspace asl
+
+      - name: Audit
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        run: npm audit --workspace=asl --audit-level=critical --omit=dev
+
+      - name: Collect module paths
+        id: module_paths
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        run: echo "paths=$(node ./ci/modulepaths.js ${{ env.MODULE }})" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/setup@1.5.2
+
+      # Inlined rather than using the shared build-scan-push workflow, which cannot pass build args
+      - name: Build Docker image
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ env.MODULE }}/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          build-args: |
+            MODULE_PATHS=${{ steps.module_paths.outputs.paths }}
+
+      - name: Scan Docker image with Trivy
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/scan@1.5.2
+        with:
+          image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          exemption_key: aspel-public-ui
+          app_id: ${{ secrets.EXEMPTIONS_APP_ID }}
+          app_private_key: ${{ secrets.EXEMPTIONS_APP_PRIVATE_KEY }}
+
+      - name: Assume AWS role
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_TO_ASSUME }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Pushes the image that was scanned rather than rebuilding it
+      - name: Push Docker image to ECR
+        if: ${{ steps.changeset.outputs.changed != 'false' }}
+        env:
+          ECR_IMAGE: ${{ env.AWS_ECR_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.IMAGE_NAME }}
+        run: |
+          for tag in "${{ github.sha }}" latest; do
+            docker tag "${IMAGE_NAME}:${{ github.sha }}" "${ECR_IMAGE}:${tag}"
+            docker push "${ECR_IMAGE}:${tag}"
+          done
