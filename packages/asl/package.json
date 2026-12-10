@@ -1,6 +1,6 @@
 {
   "name": "asl",
-  "version": "2.0.10",
+  "version": "2.0.11",
   "description": "Animal Science Licensing",
   "main": "index.js",
   "scripts": {
@@ -38,7 +38,7 @@
     "@babel/preset-react": "^7.22.15",
     "@ukhomeoffice/asl-components": "file:../asl-components",
     "@ukhomeoffice/asl-constants": "file:../asl-constants",
-    "@ukhomeoffice/frontend-toolkit": "^3.0.0",
+    "@ukhomeoffice/frontend-toolkit": "file:../frontend-toolkit",
     "@ukhomeoffice/react-components": "file:../react-components",
     "audit-ci": "^7.1.0",
     "body-parser": "^1.18.3",

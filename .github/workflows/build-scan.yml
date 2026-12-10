@@ -20,7 +20,6 @@ env:
 jobs:
   public-ui:
     name: Build and scan aspel-public-ui
-    if: github.repository_owner == 'Home-Office-Digital'
     runs-on: ubuntu-latest
     env:
       MODULE: packages/asl
@@ -44,9 +43,6 @@ jobs:
 
       - name: Install
         if: ${{ steps.changeset.outputs.changed != 'false' }}
-        env:
-          ART_AUTH_TOKEN: ${{ secrets.ART_AUTH_TOKEN }}
-          GITHUB_AUTH_TOKEN: ${{ secrets.GH_AUTH_TOKEN }}
         run: npm ci --workspace asl
 
       # Runs lint (eslint) and the dedupe check
@@ -67,10 +63,10 @@ jobs:
         if: ${{ steps.changeset.outputs.changed != 'false' }}
         uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/setup@1.5.2
 
-      # Inlined rather than using the shared build-scan workflow, which cannot pass build args or secrets
+      # Inlined rather than using the shared build-scan workflow, which cannot pass build args
       - name: Build Docker image
         if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ env.MODULE }}/Dockerfile
@@ -79,9 +75,6 @@ jobs:
           tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           build-args: |
             MODULE_PATHS=${{ steps.module_paths.outputs.paths }}
-          secrets: |
-            token=${{ secrets.ART_AUTH_TOKEN }}
-            github_token=${{ secrets.GH_AUTH_TOKEN }}
 
       - name: Scan Docker image with Trivy
         if: ${{ steps.changeset.outputs.changed != 'false' }}

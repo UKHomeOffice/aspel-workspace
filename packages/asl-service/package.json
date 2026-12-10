@@ -33,7 +33,7 @@
     "@testing-library/dom": "^10.4.1",
     "@ukhomeoffice/asl-components": "file:../asl-components",
     "@ukhomeoffice/asl-constants": "file:../asl-constants",
-    "@ukhomeoffice/frontend-toolkit": "^3.0.0",
+    "@ukhomeoffice/frontend-toolkit": "file:../frontend-toolkit",
     "babel-plugin-transform-require-ignore": "^0.1.1",
     "body-parser": "^1.18.3",
     "buffer": "^6.0.3",
