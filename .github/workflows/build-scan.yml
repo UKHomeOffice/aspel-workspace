@@ -66,7 +66,7 @@ jobs:
       # Inlined rather than using the shared build-scan workflow, which cannot pass build args
       - name: Build Docker image
         if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ${{ env.MODULE }}/Dockerfile
