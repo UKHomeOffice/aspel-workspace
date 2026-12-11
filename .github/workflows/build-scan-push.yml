@@ -167,7 +167,9 @@ jobs:
       image_name: aspel/aspel-data-extracts
       postgres_user: asl-test
       localstack: true
+      pre_test: sh ./packages/asl-data-exports/test/ci/setup.sh
       test_env: |
+        S3_LOCALSTACK_URL=http://localhost:4566
         DATABASE_NAME=asl-test
         DATABASE_HOST=localhost
         DATABASE_USERNAME=asl-test

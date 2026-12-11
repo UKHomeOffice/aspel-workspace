@@ -40,7 +40,7 @@ on:
 
 jobs:
   build-scan:
-    name: Build and scan ${{ inputs.image_name }}
+    name: "${{ inputs.image_name }}: Build and Scan"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
