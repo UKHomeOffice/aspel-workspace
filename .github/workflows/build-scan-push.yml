@@ -11,14 +11,12 @@ on:
       - 'package-lock.json'
       - '.npmrc'
       - '.github/workflows/build-scan-push.yml'
+      - '.github/workflows/build-scan-push-package.yml'
+      - '.github/actions/build-scan/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
-
-env:
-  NODE_VERSION: '22.14.0'
-  AWS_REGION: eu-west-2
 
 permissions:
   contents: read
@@ -26,96 +24,177 @@ permissions:
 
 jobs:
   public-ui:
-    name: Build, scan and push aspel-public-ui
-    runs-on: ubuntu-latest
-    env:
-      MODULE: packages/asl
-      IMAGE_NAME: aspel/aspel-public-ui
-      AWS_ECR_ACCOUNT_ID: ${{ secrets.AWS_ECR_ACCOUNT_ID }}
-      ROLE_TO_ASSUME: ${{ secrets.ROLE_TO_ASSUME }}
-    outputs:
-      pushed: ${{ steps.changeset.outputs.changed != 'false' }}
-      image: ${{ env.IMAGE_NAME }}
-      tag: ${{ github.sha }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl
+      image_name: aspel/aspel-public-ui
 
-      - name: Set up Node.js version ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
+  public-api:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-public-api
+      image_name: aspel/aspel-public-api
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
 
-      - name: Changeset
-        id: changeset
-        uses: ./.github/actions/changeset
-        with:
-          module: ${{ env.MODULE }}
+  internal-ui:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-internal-ui
+      image_name: aspel/aspel-internal-ui
 
-      - name: Install
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        run: npm ci --workspace asl
+  internal-api:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-internal-api
+      image_name: aspel/aspel-internal-api
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
 
-      # Runs lint (eslint) and the dedupe check
-      - name: Run tests
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        run: npm run test --workspace asl
+  search:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-search
+      image_name: aspel/aspel-search
 
-      - name: Audit
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        run: npm audit --workspace=asl --audit-level=critical --omit=dev
+  permissions:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-permissions
+      image_name: aspel/aspel-permissions
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
 
-      - name: Collect module paths
-        id: module_paths
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        run: echo "paths=$(node ./ci/modulepaths.js ${{ env.MODULE }})" >> "$GITHUB_OUTPUT"
+  workflow:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-workflow
+      image_name: aspel/aspel-workflow
+      postgres_user: postgres
+      databases: asl-test taskflow-test
+      test_env: |
+        ASL_DATABASE_HOST=localhost
+        ASL_DATABASE_NAME=asl-test
+        ASL_DATABASE_USERNAME=postgres
+        ASL_DATABASE_PASSWORD=test-password
+        DATABASE_HOST=localhost
+        DATABASE_NAME=taskflow-test
+        DATABASE_USERNAME=postgres
+        DATABASE_PASSWORD=test-password
 
-      - name: Set up Docker
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/setup@1.5.2
+  resolver:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-resolver
+      image_name: aspel/aspel-resolver
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
 
-      # Inlined rather than using the shared build-scan-push workflow, which cannot pass build args
-      - name: Build Docker image
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: docker/build-push-action@v7
-        with:
-          context: .
-          file: ${{ env.MODULE }}/Dockerfile
-          push: false
-          load: true
-          tags: ${{ env.IMAGE_NAME }}:${{ github.sha }}
-          build-args: |
-            MODULE_PATHS=${{ steps.module_paths.outputs.paths }}
+  attachments:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-attachments
+      image_name: aspel/aspel-attachments
 
-      - name: Scan Docker image with Trivy
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/scan@1.5.2
-        with:
-          image: ${{ env.IMAGE_NAME }}:${{ github.sha }}
-          exemption_key: aspel-public-ui
-          app_id: ${{ secrets.EXEMPTIONS_APP_ID }}
-          app_private_key: ${{ secrets.EXEMPTIONS_APP_PRIVATE_KEY }}
+  notifications:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-notifications
+      image_name: aspel/aspel-notifications
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
 
-      - name: Assume AWS role
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ env.ROLE_TO_ASSUME }}
-          aws-region: ${{ env.AWS_REGION }}
+  emailer:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-emailer
+      image_name: aspel/aspel-emailer
 
-      - name: Login to Amazon ECR
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        uses: aws-actions/amazon-ecr-login@v2
+  metrics:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-metrics
+      image_name: aspel/aspel-metrics
+      postgres_user: postgres
+      databases: asl-test taskflow-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=postgres
+        DATABASE_PASSWORD=test-password
+        WORKFLOW_DATABASE_NAME=taskflow-test
+        WORKFLOW_DATABASE_HOST=localhost
+        WORKFLOW_DATABASE_USERNAME=postgres
+        WORKFLOW_DATABASE_PASSWORD=test-password
 
-      # Pushes the image that was scanned rather than rebuilding it
-      - name: Push Docker image to ECR
-        if: ${{ steps.changeset.outputs.changed != 'false' }}
-        env:
-          ECR_IMAGE: ${{ env.AWS_ECR_ACCOUNT_ID }}.dkr.ecr.${{ env.AWS_REGION }}.amazonaws.com/${{ env.IMAGE_NAME }}
-        run: |
-          for tag in "${{ github.sha }}" latest; do
-            docker tag "${IMAGE_NAME}:${{ github.sha }}" "${ECR_IMAGE}:${tag}"
-            docker push "${ECR_IMAGE}:${tag}"
-          done
+  data-extracts:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-data-exports
+      image_name: aspel/aspel-data-extracts
+      postgres_user: asl-test
+      localstack: true
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
+
+  schema:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-schema
+      image_name: aspel/aspel-schema
+      postgres_user: asl-test
+      test_env: |
+        DATABASE_NAME=asl-test
+        DATABASE_HOST=localhost
+        DATABASE_USERNAME=asl-test
+        DATABASE_PASSWORD=test-password
+
+  toolbox:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-toolbox
+      image_name: aspel/aspel-toolbox
+      postgres_user: asl-test
+      postgres_image: postgres:14.13-bullseye
+      lint_script: lint
+      pre_test: cp packages/asl-toolbox/.env.test packages/asl-toolbox/.env
+      test_env: |
+        DATABASE_USERNAME=asl-test
