@@ -55,7 +55,7 @@ on:
 
 jobs:
   build-scan-push:
-    name: Build, scan and push ${{ inputs.image_name }}
+    name: "${{ inputs.image_name }}: Build, scan and push"
     runs-on: ubuntu-latest
     permissions:
       contents: read
