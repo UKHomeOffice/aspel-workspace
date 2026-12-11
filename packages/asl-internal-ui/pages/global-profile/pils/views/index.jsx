@@ -1,4 +1,4 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useMemo } from 'react';
 import dayJs from '@ukhomeoffice/asl-components/dayjs';
 import { useSelector } from 'react-redux';
 import classnames from 'classnames';
@@ -201,8 +201,10 @@ const TrainingPIL = (pil) => {
 
 export default function PILsList() {
   const name = useSelector(state => `${state.model.firstName} ${state.model.lastName}`);
-  const pils = useSelector(state => sortBy(state.model.pils || [], 'issueDate'));
-  const trainingPils = useSelector(state => sortBy(state.model.trainingPils || [], 'issueDate'));
+  const rawPils = useSelector(state => state.model.pils || []);
+  const rawTrainingPils = useSelector(state => state.model.trainingPils || []);
+  const pils = useMemo(() => sortBy(rawPils, 'issueDate'), [rawPils]);
+  const trainingPils = useMemo(() => sortBy(rawTrainingPils, 'issueDate'), [rawTrainingPils]);
 
   return (
     <Fragment>

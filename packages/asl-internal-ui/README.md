@@ -27,6 +27,9 @@ npm run build
 
 The service can be configured for local development by setting environment variables in a `.env` file.
 
+Set `NODE_ENV=development` for local development. If `NODE_ENV` is unset, builds default to production, while `--watch` defaults to development for faster local rebuilds.
+Client webpack scripts (`build:js` / `watch:client`) load `.env` via `dotenv/config`, so this value is picked up consistently without hardcoding it in npm scripts.
+
 ## Connected services
 
 ### Upstream

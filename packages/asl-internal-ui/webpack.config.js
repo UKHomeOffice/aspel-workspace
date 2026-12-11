@@ -3,12 +3,14 @@ const { merge } = require('lodash');
 const pages = path.dirname(require.resolve('@asl/pages/package.json'));
 const defaults = require('@asl/service/ui/webpack.config');
 const babelrc = require('@asl/service/.babelrc.json');
+const isWatch = process.argv.includes('--watch');
+const isDev = process.env.NODE_ENV === 'development' || (!process.env.NODE_ENV && isWatch);
 
 const config = merge(
   defaults([
     {
       dir: pages,
-      ignore: ['./pages/common/**', '**/pdf/**']
+      ignore: ['./pages/common/**', '**/pdf/**', '**/*.spec.js', '**/*.spec.jsx', '**/__tests__/**']
     },
     __dirname
   ]),
@@ -16,7 +18,7 @@ const config = merge(
     output: {
       path: path.resolve(__dirname, './public/js')
     },
-    devtool: 'source-map',
+    devtool: isDev ? 'source-map' : false,
     module: {
       rules: [
         {
