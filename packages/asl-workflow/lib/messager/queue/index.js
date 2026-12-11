@@ -2,12 +2,16 @@ const { SQSClient, SendMessageCommand } = require('@aws-sdk/client-sqs');
 
 module.exports = settings => {
   const configParams = {
-    region: settings.region,
-    credentials: {
+    region: settings.region
+  };
+
+  // Static keys when provided (ACP); otherwise the AWS SDK default chain (e.g. EKS Pod Identity).
+  if (settings.accessKey) {
+    configParams.credentials = {
       accessKeyId: settings.accessKey,
       secretAccessKey: settings.secret
-    }
-  };
+    };
+  }
   const isLocal = settings.url?.includes('localhost') || settings.url?.includes('localstack');
   if (isLocal) {
     configParams.endpoint = new URL(settings.url).origin;
