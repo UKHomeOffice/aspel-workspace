@@ -23,6 +23,6 @@ export const isTitleChanged = ({
   parentAddedFromFirst,
   parentAddedFromLatest,
   parentAddedFromGranted
-}) => (changedFromFirst && !parentAddedFromFirst)
-    || (changedFromLatest && !parentAddedFromLatest)
-    || (changedFromGranted && !parentAddedFromGranted);
+}) => (changedFromFirst && !parentAddedFromFirst) ||
+    (changedFromLatest && !parentAddedFromLatest) ||
+    (changedFromGranted && !parentAddedFromGranted);

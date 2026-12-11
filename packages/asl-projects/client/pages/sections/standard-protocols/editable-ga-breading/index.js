@@ -1,3 +1,4 @@
+import React from 'react';
 import { gaBreadingData } from '../prefilled-data/ga-breading-data';
 import ProtocolFormBase from '../helpers/ga-breading/protocol-form-base';
 import { connect } from 'react-redux';

@@ -1,8 +1,0 @@
-extends:
-  - "@ukhomeoffice/asl"
-
-parserOptions:
-  ecmaVersion: 2020
-
-globals:
-  fetch: readonly

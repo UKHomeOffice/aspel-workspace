@@ -42,18 +42,18 @@ class SpeciesSelector extends Component {
       this.props.value,
       options.map(option => option.value)
     ).length > 0;
-  }
+  };
 
   onGroupChange = name => val => {
     const nopes = (SPECIES[name] || []).map(o => o.value);
     const value = uniq((this.props.value || []).filter(item => !nopes.includes(item)).concat(val));
     this.props.onChange(value);
-  }
+  };
 
   onFieldChange = (...args) => {
     this.props.onChange((this.props.value || []).filter(s => !SPECIES.deprecated.find(d => d.value === s)));
     this.props.onFieldChange(...args);
-  }
+  };
 
   render() {
     const {

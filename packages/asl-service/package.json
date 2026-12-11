@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "npm run test:lint && npm run test:unit",
-    "test:lint": "eslint . --ext jsx,js",
+    "test:lint": "eslint .",
     "test:unit": "mocha ./test/unit --recursive --exit"
   },
   "repository": {
@@ -33,7 +33,7 @@
     "@testing-library/dom": "^10.4.1",
     "@ukhomeoffice/asl-components": "file:../asl-components",
     "@ukhomeoffice/asl-constants": "file:../asl-constants",
-    "@ukhomeoffice/frontend-toolkit": "^3.0.0",
+    "@ukhomeoffice/frontend-toolkit": "file:../frontend-toolkit",
     "babel-plugin-transform-require-ignore": "^0.1.1",
     "body-parser": "^1.18.3",
     "buffer": "^6.0.3",
@@ -75,8 +75,8 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.0.0",
-    "@ukhomeoffice/eslint-config-asl": "^3.0.0",
-    "eslint": "^8.26.0",
+    "eslint-config-aspel": "file:../eslint-config-aspel",
+    "eslint": "^10.2.0",
     "jsdom-global": "^3.0.2",
     "mocha": "^11.7.6",
     "process": "^0.11.10",

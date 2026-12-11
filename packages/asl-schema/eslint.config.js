@@ -1,10 +1,4 @@
 const { defineConfig } = require('eslint/config');
-const { FlatCompat } = require('@eslint/eslintrc');
-const { fixupConfigRules } = require('@eslint/compat');
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname
-});
 
 module.exports = defineConfig([
   {
@@ -30,21 +24,17 @@ module.exports = defineConfig([
     ]
   },
 
-  ...fixupConfigRules(
-    compat.config({
-      extends: ['@ukhomeoffice/asl'],
-      rules: {
-        'react/no-is-mounted': 'off',
-        'standard/array-bracket-even-spacing': 'off',
-        'standard/computed-property-even-spacing': 'off',
-        'standard/object-curly-even-spacing': 'off',
-        'filenames/match-regex': 'off',
-        'no-param-reassign': 'off',
-        camelcase: 'off',
-        'implicit-dependencies/no-implicit': 'off'
-      }
-    })
-  ),
+  ...require('eslint-config-aspel/flat'),
+  {
+    rules: {
+      'check-file/filename-naming-convention': 'off',
+      'no-param-reassign': 'off',
+      camelcase: 'off',
+      'n/no-extraneous-require': 'off',
+      'n/no-path-concat': 'off',
+      '@stylistic/no-multiple-empty-lines': 'off'
+    }
+  },
   {
     files: ['test/**/*.js'],
     languageOptions: {

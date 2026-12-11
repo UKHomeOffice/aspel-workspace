@@ -41,10 +41,10 @@ export function normaliseValue(value) {
  * @returns {string} - Extracted plain text.
  */
 function extractText(richTextObject) {
-  const textFromNode = (node => [
+  const textFromNode = node => [
     ...(node.text ? [node.text] : []),
     ...(node.nodes?.flatMap(textFromNode) ?? [])
-  ]);
+  ];
 
   return (richTextObject.document.nodes ?? [])
     .flatMap(textFromNode)

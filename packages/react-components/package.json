@@ -1,0 +1,68 @@
+{
+  "name": "@ukhomeoffice/react-components",
+  "version": "1.6.6",
+  "description": "React components for Home Office layouts and elements",
+  "main": "src/index.jsx",
+  "style": "src/index.scss",
+  "scripts": {
+    "test": "npm run test:unit",
+    "lint": "eslint .",
+    "test:unit": "npm run test:unit-source",
+    "test:unit-source": "jest --config scripts/jest/config.source.mjs",
+    "test:watch": "npm run test:unit-source -- --watch",
+    "test:update": "npm run test:unit-source -- --updateSnapshot",
+    "build": "exit 0",
+    "prebuild:css": "mkdir -p ./assets",
+    "prepare": "npm run build",
+    "audit": "npm audit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ukhomeoffice/react-components.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/ukhomeoffice/react-components/issues"
+  },
+  "homepage": "https://github.com/ukhomeoffice/react-components#readme",
+  "dependencies": {
+    "@babel/runtime": "^7.27.6",
+    "classnames": "^2.5.1",
+    "react-markdown": "^6.0.3"
+  },
+  "peerDependencies": {
+    "prop-types": "^15.8.1",
+    "react": ">= 16.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.26.0",
+    "@babel/plugin-transform-runtime": "^7.27.4",
+    "@babel/preset-env": "^7.27.2",
+    "@babel/preset-react": "^7.27.1",
+    "babel-jest": "^30.0.4",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.2.0",
+    "globals": "^17.0.0",
+    "eslint-plugin-react": "^7.37.5",
+    "jest": "^30.2.0",
+    "jest-cli": "^30.2.0",
+    "jest-environment-jsdom": "^30.2.0",
+    "jest-serializer-html": "^7.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "files": [
+    "components/*",
+    "assets/*",
+    "src/*",
+    "index.js"
+  ],
+  "publishConfig": {
+    "@ukhomeoffice:registry": "https://npm.pkg.github.com"
+  }
+}

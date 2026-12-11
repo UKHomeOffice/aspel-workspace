@@ -10,19 +10,19 @@ class OtherSpecies extends Component {
     items: this.props.value && this.props.value.length
       ? this.props.value
       : [null]
-  }
+  };
 
   addItem = () => {
     this.setState({
       items: [ ...this.state.items, null ]
     }, this.save);
-  }
+  };
 
   updateItem = (item, index) => {
     const items = [...this.state.items];
     items[index] = item;
     this.setState({ items }, this.save);
-  }
+  };
 
   removeItem = index => {
     if (this.state.items.length === 1) {
@@ -31,11 +31,11 @@ class OtherSpecies extends Component {
     this.setState({
       items: this.state.items.filter((item, i) => i !== index)
     }, this.save);
-  }
+  };
 
   save = () => {
     this.props.onFieldChange(`${this.props.name}`, compact(this.state.items));
-  }
+  };
 
   render() {
     const {

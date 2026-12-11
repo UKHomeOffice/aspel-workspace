@@ -170,14 +170,21 @@ See the [HELPME.md](HELPME.md) file.
 
 ### ESLint
 
-ESLint relative extends don't work in both the workspace and CI/CD at the same time, as the installation path changes
-between the two. The rules have been moved to `@ukhomeoffice/eslint-config-asl`, so if a module hasn't been updated yet
-update the package.json to use `"@ukhomeoffice/eslint-config-asl": "^3.0.0"` and update .eslintrc to
+The shared ESLint configuration is maintained in `packages/eslint-config-aspel`, a private local workspace package.
+Packages using it declare `"eslint-config-aspel": "file:../eslint-config-aspel"` in `devDependencies`
+and extend it in their existing ESLint configuration:
 
 ```yaml
 extends:
-  - "@ukhomeoffice/asl"
+  - "aspel"
 ```
+
+Make shared rule changes in that workspace package and run the affected packages' lint scripts, for example
+`npm run test:lint -w asl`. CI follows the local dependency, so shared configuration changes can trigger
+the dependent service pipelines, including their build and deployment steps.
+Packages can also define their own overrides; not every package uses the shared configuration.
+The config's plugins are development dependencies because npm also discovers the config as a workspace during
+production image installs. Keep them there so `npm ci --omit=dev` does not install lint tooling for this package.
 
 You can get ESLint feedback and automatic fixes as you work in IntelliJ. Go to IntelliJ settings > Languages &
 Frameworks > JavaScript > ESLint. Change the radio group to "Automatic ESLint configuration", and check

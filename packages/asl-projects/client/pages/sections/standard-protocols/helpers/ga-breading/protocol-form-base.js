@@ -64,7 +64,7 @@ const ProtocolFormBase = ({
     updateProjectAction({
       ...project,
       protocols: [...(project.protocols || []), newProtocol],
-      "fate-of-animals-complete": true,
+      'fate-of-animals-complete': true,
       conditions: mergedConditions
     });
 
