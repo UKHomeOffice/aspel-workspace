@@ -159,12 +159,12 @@ jobs:
         WORKFLOW_DATABASE_USERNAME=postgres
         WORKFLOW_DATABASE_PASSWORD=test-password
 
-  data-extracts:
+  data-exports:
     uses: ./.github/workflows/build-scan-push-package.yml
     secrets: inherit
     with:
       module: packages/asl-data-exports
-      image_name: aspel/aspel-data-extracts
+      image_name: aspel/aspel-data-exports
       postgres_user: asl-test
       localstack: true
       pre_test: sh ./packages/asl-data-exports/test/ci/setup.sh
