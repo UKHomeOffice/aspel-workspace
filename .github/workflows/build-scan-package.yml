@@ -1,0 +1,64 @@
+name: build-scan-package
+
+on:
+  workflow_call:
+    inputs:
+      module:
+        description: Module path, e.g. packages/asl
+        type: string
+        required: true
+      image_name:
+        description: Docker image name, e.g. aspel-public-ui
+        type: string
+        required: true
+      postgres_user:
+        type: string
+        default: ''
+      postgres_image:
+        type: string
+        default: postgres
+      databases:
+        type: string
+        default: ''
+      localstack:
+        type: boolean
+        default: false
+      test_env:
+        type: string
+        default: ''
+      pre_test:
+        type: string
+        default: ''
+      lint_script:
+        type: string
+        default: ''
+    secrets:
+      EXEMPTIONS_APP_ID:
+        required: false
+      EXEMPTIONS_APP_PRIVATE_KEY:
+        required: false
+
+jobs:
+  build-scan:
+    name: "${{ inputs.image_name }}: Build and Scan"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build and scan
+        uses: ./.github/actions/build-scan
+        with:
+          module: ${{ inputs.module }}
+          image_name: ${{ inputs.image_name }}
+          postgres_user: ${{ inputs.postgres_user }}
+          postgres_image: ${{ inputs.postgres_image }}
+          databases: ${{ inputs.databases }}
+          localstack: ${{ inputs.localstack }}
+          test_env: ${{ inputs.test_env }}
+          pre_test: ${{ inputs.pre_test }}
+          lint_script: ${{ inputs.lint_script }}
+          exemptions_app_id: ${{ secrets.EXEMPTIONS_APP_ID }}
+          exemptions_app_private_key: ${{ secrets.EXEMPTIONS_APP_PRIVATE_KEY }}

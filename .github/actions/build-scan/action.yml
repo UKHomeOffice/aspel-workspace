@@ -1,0 +1,153 @@
+name: Build and scan
+description: Install, test, audit, build and Trivy scan the Docker image for a package (mirrors the per-package Drone pipeline)
+
+inputs:
+  module:
+    description: Module path, e.g. packages/asl
+    required: true
+  image_name:
+    description: Docker image name (without tag) to build and scan; the last path segment is the CVE exemption key
+    required: true
+  node_version:
+    description: Node.js version
+    default: '22.14.0'
+  postgres_user:
+    description: Start a Postgres service with this superuser (empty for no database)
+    default: ''
+  postgres_image:
+    description: Postgres image
+    default: postgres
+  databases:
+    description: Space separated databases to create (needed when postgres_user is not the database name)
+    default: ''
+  localstack:
+    description: Start a localstack S3 service for tests
+    default: 'false'
+  test_env:
+    description: Newline separated KEY=VALUE environment variables for the test step
+    default: ''
+  pre_test:
+    description: Shell command to run before the tests
+    default: ''
+  lint_script:
+    description: Name of a separate npm lint script to run (empty to skip)
+    default: ''
+  exemptions_app_id:
+    description: The id of this app when querying central exemptions
+    required: false
+    default: ''
+  exemptions_app_private_key:
+    description: The private key of this app when querying central exemptions
+    required: false
+    default: ''
+
+outputs:
+  changed:
+    description: Whether the module changed (false when the build was skipped)
+    value: ${{ steps.changeset.outputs.changed != 'false' }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js version ${{ inputs.node_version }}
+      uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node_version }}
+
+    - name: Changeset
+      id: changeset
+      uses: ./.github/actions/changeset
+      with:
+        module: ${{ inputs.module }}
+
+    - name: Resolve npm workspace
+      id: workspace
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      shell: bash
+      run: |
+        echo "name=$(node -p "require('./${{ inputs.module }}/package.json').name")" >> "$GITHUB_OUTPUT"
+        image="${{ inputs.image_name }}"
+        echo "exemption_key=${image##*/}" >> "$GITHUB_OUTPUT"
+
+    - name: Install
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      shell: bash
+      run: npm ci --workspace "${{ steps.workspace.outputs.name }}"
+
+    - name: Start Postgres
+      if: ${{ steps.changeset.outputs.changed != 'false' && inputs.postgres_user != '' }}
+      shell: bash
+      env:
+        POSTGRES_USER: ${{ inputs.postgres_user }}
+        POSTGRES_IMAGE: ${{ inputs.postgres_image }}
+        DATABASES: ${{ inputs.databases }}
+      run: |
+        docker run -d --name postgres -p 5432:5432 \
+          -e POSTGRES_USER="$POSTGRES_USER" -e POSTGRES_PASSWORD=test-password \
+          "$POSTGRES_IMAGE"
+        until docker exec postgres psql -U "$POSTGRES_USER" -d postgres -c "SELECT 1" >/dev/null 2>&1; do sleep 1; done
+        for db in $DATABASES; do
+          docker exec postgres psql -U "$POSTGRES_USER" -d postgres -c "CREATE DATABASE \"$db\""
+        done
+
+    - name: Start localstack
+      if: ${{ steps.changeset.outputs.changed != 'false' && inputs.localstack == 'true' }}
+      shell: bash
+      run: |
+        docker run -d --name localstack -p 4566:4566 -e SERVICES=s3 -e DEFAULT_REGION=eu-west-2 localstack/localstack:3.7.2
+        until curl -sf http://localhost:4566/_localstack/health >/dev/null; do sleep 1; done
+
+    - name: Run tests
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      shell: bash
+      env:
+        TEST_ENV: ${{ inputs.test_env }}
+        PRE_TEST: ${{ inputs.pre_test }}
+      run: |
+        while IFS= read -r line; do
+          if [ -n "$line" ]; then export "$line"; fi
+        done <<< "$TEST_ENV"
+        if [ -n "$PRE_TEST" ]; then eval "$PRE_TEST"; fi
+        npm test --workspace "${{ steps.workspace.outputs.name }}"
+
+    - name: Lint
+      if: ${{ steps.changeset.outputs.changed != 'false' && inputs.lint_script != '' }}
+      shell: bash
+      run: npm run "${{ inputs.lint_script }}" --workspace "${{ steps.workspace.outputs.name }}"
+
+    - name: Audit
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      shell: bash
+      run: npm audit --workspace="${{ steps.workspace.outputs.name }}" --audit-level=critical --omit=dev
+
+    - name: Collect module paths
+      id: module_paths
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      shell: bash
+      run: echo "paths=$(node ./ci/modulepaths.js ${{ inputs.module }})" >> "$GITHUB_OUTPUT"
+
+    - name: Set up Docker
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/setup@1.5.2
+
+    # Inlined rather than using the shared build-scan workflow, which cannot pass build args
+    - name: Build Docker image
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      uses: docker/build-push-action@v7
+      with:
+        context: .
+        file: ${{ inputs.module }}/Dockerfile
+        push: false
+        load: true
+        tags: ${{ inputs.image_name }}:${{ github.sha }}
+        build-args: |
+          MODULE_PATHS=${{ steps.module_paths.outputs.paths }}
+
+    - name: Scan Docker image with Trivy
+      if: ${{ steps.changeset.outputs.changed != 'false' }}
+      uses: Home-Office-Digital/core-cloud-workflow-docker-actions/actions/scan@1.5.2
+      with:
+        image: ${{ inputs.image_name }}:${{ github.sha }}
+        exemption_key: ${{ steps.workspace.outputs.exemption_key }}
+        app_id: ${{ inputs.exemptions_app_id }}
+        app_private_key: ${{ inputs.exemptions_app_private_key }}
