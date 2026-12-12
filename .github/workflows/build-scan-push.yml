@@ -200,3 +200,18 @@ jobs:
       pre_test: cp packages/asl-toolbox/.env.test packages/asl-toolbox/.env
       test_env: |
         DATABASE_USERNAME=asl-test
+
+  # Replaces the Drone deployset + manifest steps: once every image for this commit is pushed,
+  # tell aspel-deployments which commit to pin and deploy to dev.
+  notify-deployments:
+    needs: [public-ui, public-api, internal-ui, internal-api, search, permissions, workflow, resolver, attachments, notifications, emailer, metrics, data-exports, schema, toolbox]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Tell aspel-deployments which commit was built
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOYMENTS_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/UKHomeOffice/aspel-deployments/dispatches \
+            -f event_type=aspel-workspace-built \
+            -f "client_payload[sha]=$GITHUB_SHA"
