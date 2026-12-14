@@ -3,10 +3,9 @@ module.exports = {
 
     const decorators = [];
 
-    const decorate = (task, user, params = {}) => {
-      if (typeof task.toJSON === 'function') {
-        task = task.toJSON();
-      }
+    const decorate = (data, user, params = {}) => {
+      const task = typeof data.toJSON === 'function' ? data.toJSON() : data;
+
       return decorators.reduce((promise, decorator) => {
         if (params.isList && decorator.params.list === false) {
           return promise;

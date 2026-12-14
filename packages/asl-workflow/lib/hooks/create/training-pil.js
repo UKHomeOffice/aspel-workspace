@@ -16,8 +16,7 @@ module.exports = settings => {
   }
 
   function attachModelData(model, id) {
-    id = id || get(model, 'data.id');
-    return TrainingPil.query().findById(id)
+    return TrainingPil.query().findById(id || get(model, 'data.id'))
       .withGraphFetched('[profile.[pil.establishment, trainingPils.trainingCourse.[establishment(constrainEstablishmentParams), project(constrainProjectParams)]], trainingCourse.[establishment(constrainEstablishmentParams), project(constrainProjectParams)]]')
       .modifiers({ constrainProjectParams, constrainEstablishmentParams })
       .then(modelData => model.patch({ modelData }));
@@ -30,7 +29,7 @@ module.exports = settings => {
 
     const profile = await Profile.query().findById(changedBy);
 
-    function createInactiveTrainingPil(model) {
+    function createInactiveTrainingPil(_model) {
       return messager({
         data,
         changedBy,

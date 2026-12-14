@@ -3,8 +3,10 @@ const dayJs = require('@ukhomeoffice/asl-components/dayjs');
 const resolver = require('./base-resolver');
 const { generateLicenceNumber } = require('../utils');
 
-module.exports = ({ models }) => async ({ action, data, id, changedBy }, transaction) => {
+module.exports = ({ models }) => async ({ action: requestedAction, data: initialData, id, changedBy }, transaction) => {
   const { PIL, PilTransfer, Profile, Reminder } = models;
+  let action = requestedAction;
+  let data = { ...(initialData ?? {})};
 
   if (action === 'transfer') {
     return PIL.query(transaction).findById(id)

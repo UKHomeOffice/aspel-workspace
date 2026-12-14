@@ -27,6 +27,7 @@ const getUrl = (state, suffix) => {
   return `${url}${suffix}`;
 };
 
+// noinspection JSUnusedGlobalSymbols
 export function loadProjects() {
   return dispatch => {
     return database()
@@ -36,6 +37,7 @@ export function loadProjects() {
   };
 }
 
+// noinspection JSUnusedGlobalSymbols
 export function loadProject(id) {
   return dispatch => {
     return database()
@@ -45,6 +47,7 @@ export function loadProject(id) {
   };
 }
 
+// noinspection JSUnusedGlobalSymbols
 export function setProject(project) {
   return {
     type: types.SET_PROJECT,
@@ -52,6 +55,7 @@ export function setProject(project) {
   };
 }
 
+// noinspection JSUnusedGlobalSymbols
 export function createProject(project) {
   return dispatch => {
     return database()
@@ -65,6 +69,7 @@ export function createProject(project) {
   };
 }
 
+// noinspection JSUnusedGlobalSymbols
 export function importProject(project) {
   return dispatch => {
     return database()
@@ -75,6 +80,7 @@ export function importProject(project) {
   };
 }
 
+// noinspection JSUnusedGlobalSymbols
 export function deleteProject(id) {
   return dispatch => {
     return database()
@@ -103,6 +109,7 @@ export function saveReusableSteps(reusableSteps) {
       }
     };
     dispatch(updateProject(newState));
+    // noinspection JSCheckFunctionSignatures
     return debouncedSyncProject(dispatch, getState);
   };
 }
@@ -181,6 +188,7 @@ export function indexedDBSync(data) {
     };
     dispatch(updateProject(newState));
     const id = project.id;
+    // noinspection JSCheckFunctionSignatures
     return debouncedUpdate(id, newState, dispatch);
   };
 }
@@ -275,8 +283,9 @@ const onSyncError = (func, error, dispatch, getState, ...args) => {
   if (error.code === 'UPDATE_REQUIRED') {
     return dispatch(throwError('This software has been updated. You must refresh your browser to avoid losing work.'));
   }
-  console.error(error);
+
   if (errorCount > 5) {
+    // noinspection JSIgnoredPromiseFromCall
     postError({ error });
     return dispatch(throwError('Failed to save your changes. Try refreshing your browser to continue. If the problem persists then please report to aspeltechnicalqueries@homeoffice.gov.uk'));
   }
@@ -447,6 +456,7 @@ export const ajaxSync = changed => {
     });
 
     dispatch(updateProject(newState));
+    // noinspection JSCheckFunctionSignatures
     return debouncedSyncProject(dispatch, getState);
   };
 };

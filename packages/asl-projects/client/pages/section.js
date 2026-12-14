@@ -95,10 +95,11 @@ class Section extends React.Component {
                 title={ title }
                 section={ section }
                 save={(data, value) => {
-                  if (typeof data === 'string') {
-                    data = { [data]: value };
-                  }
-                  this.props.update(data);
+                  this.props.update(
+                    typeof data === 'string'
+                    ? { [data]: value }
+                    : data
+                  );
                 }}
                 exit={ () => this.props.history.push('/') }
                 fields={ fields }

@@ -7,21 +7,22 @@ module.exports = () => {
   const render = mustache.render;
   const dir = path.resolve(__dirname, '../templates');
 
-  const _templates = new Promise((resolve, reject) => {
+  const _templates = new Promise((resolve, _reject) => {
     fs.readdir(dir, (err, files) => {
       if (err) {
         return resolve({});
       }
-      files = files
-        .filter(f => path.extname(f) === '.txt')
-        .reduce((map, f) => {
-          return {
-            ...map,
-            [path.basename(f, '.txt')]: { path: path.resolve(dir, f) }
-          };
-        }, {});
 
-      resolve(files);
+      resolve(
+        files
+          .filter(f => path.extname(f) === '.txt')
+          .reduce((map, f) => {
+            return {
+              ...map,
+              [path.basename(f, '.txt')]: { path: path.resolve(dir, f) }
+            };
+          }, {})
+      );
     });
   });
 

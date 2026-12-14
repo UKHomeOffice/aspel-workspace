@@ -7,18 +7,18 @@ import isEqual from 'lodash/isEqual';
 
 function Filter({ name, format, useSearch, initialFilters }) {
   const { options, active } = useSelector(state => state.datatable.filters, shallowEqual);
-  initialFilters = initialFilters
+  const filtersFromProps = initialFilters
     ? initialFilters.map(value => ({ label: <Snippet>{`filters.${name}.options.${value}`}</Snippet>, value }))
     : options.find(f => f.key === name).values;
 
   const dispatch = useDispatch();
-  const [filters, setValues] = useState(initialFilters);
+  const [filters, setValues] = useState(filtersFromProps);
   const [activeFilters, setActiveFilters] = useState(active[name] || []);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
     if (useSearch) {
-      setValues(initialFilters.filter(v => (activeFilters || []).includes(v) || v.toLowerCase().includes(search.toLowerCase())));
+      setValues(filtersFromProps.filter(v => (activeFilters || []).includes(v) || v.toLowerCase().includes(search.toLowerCase())));
     }
   }, [search]);
 

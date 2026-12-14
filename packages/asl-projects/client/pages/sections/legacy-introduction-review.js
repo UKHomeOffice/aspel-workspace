@@ -7,7 +7,9 @@ import Review from '../../components/review';
 import Banner from '../../components/banner';
 import { DATE_FORMAT } from '../../constants';
 
-const LegacyIntroduction = ({ fields, project, values, pdf, readonly, title, licenceHolder }) => {
+const LegacyIntroduction = ({ fields, project, values: rawValues, pdf, readonly, title, licenceHolder }) => {
+
+  let values = { ...rawValues };
 
   if (readonly && !pdf) {
     const establishment = project ? project.establishment : null;

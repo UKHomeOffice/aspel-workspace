@@ -40,19 +40,21 @@ module.exports = ({ models }) => async ({ action, data = {}, id }, transaction) 
     await updateReminders(get(data, 'establishmentId'), reminder, Reminder, transaction);
   }
 
-  if (action === 'create' || action === 'update') {
-    data = pick(data, Object.keys(Place.jsonSchema.properties));
+  let modelData = data;
 
-    if (typeof data.suitability === 'string') {
-      data.suitability = JSON.parse(data.suitability);
+  if (action === 'create' || action === 'update') {
+    modelData = pick(data, Object.keys(Place.jsonSchema.properties));
+
+    if (typeof modelData.suitability === 'string') {
+      modelData.suitability = JSON.parse(modelData.suitability);
     }
-    if (typeof data.holding === 'string') {
-      data.holding = JSON.parse(data.holding);
+    if (typeof modelData.holding === 'string') {
+      modelData.holding = JSON.parse(modelData.holding);
     }
   }
 
   if (action === 'create') {
-    const place = await Place.query(transaction).insert(data).returning('*');
+    const place = await Place.query(transaction).insert(modelData).returning('*');
     if (requestedRoles.length > 0) {
       await Place.relatedQuery('roles', transaction).for(place).relate(requestedRoles);
     }
@@ -60,7 +62,7 @@ module.exports = ({ models }) => async ({ action, data = {}, id }, transaction) 
   }
 
   if (action === 'update') {
-    const place = await Place.query(transaction).patchAndFetchById(id, data);
+    const place = await Place.query(transaction).patchAndFetchById(id, modelData);
 
     const allRoles = await Role.query(transaction).select('id').where({ establishmentId: place.establishmentId });
 

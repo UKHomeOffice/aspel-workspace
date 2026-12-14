@@ -29,21 +29,25 @@ const createAwsConnection = (region, getCredentials) => {
   };
 };
 
+function normaliseRequestArgs([params, options, callback]) {
+  if (typeof options === 'function') {
+    return {params, options: {}, callback: options};
+  }
+
+  if (typeof params === 'function' || params == null) {
+    return {params: {}, options: {}, callback: params};
+  }
+
+  return {params, options: options || {}, callback};
+}
+
 // Fetches fresh credentials (cached by the AWS SDK until they near expiry) before each request,
 // so temporary credentials such as EKS Pod Identity keep working after they rotate.
 const createRefreshingTransport = (refresh) => {
   return class AwsTransport extends Transport {
-    request(params, options, callback) {
-      if (typeof options === 'function') {
-        callback = options;
-        options = {};
-      }
-      if (typeof params === 'function' || params == null) {
-        callback = params;
-        params = {};
-        options = {};
-      }
-      options = options || {};
+    // noinspection JSCheckFunctionSignatures
+    request(...args) {
+      const { params, options, callback } = normaliseRequestArgs(args);
 
       if (typeof callback === 'function') {
         let aborted = false;

@@ -79,7 +79,7 @@ module.exports =
       return Profile.query(transaction).findById(id);
     };
 
-    const getMostRecentVersion = (status, Model = ProjectVersion) => {
+    const getMostRecentVersion = (status = undefined, Model = ProjectVersion) => {
       if (!id) {
         return null;
       }
@@ -280,28 +280,30 @@ module.exports =
     const hbaToken = get(meta, 'hbaToken', null);
     const hbaFilename = get(meta, 'hbaFilename', null);
 
+    let modelData = data;
+
     if (data) {
       let fields = Object.keys(Project.jsonSchema.properties);
       if (action === 'update') {
         fields = [...fields, ...EXPERIENCE_FIELDS];
       }
-      data = pick(data, fields);
+      modelData = pick(data, fields);
     }
 
     const grantedVersion = await getMostRecentVersion('granted');
 
     if (action === 'create') {
-      const isLegacyStub = get(data, 'isLegacyStub', false);
-      version.licenceHolderId = data.licenceHolderId;
+      const isLegacyStub = get(modelData, 'isLegacyStub', false);
+      version.licenceHolderId = modelData.licenceHolderId;
 
       if (isLegacyStub) {
         const expiryDate = calculateExpiryDate(
-          data.issueDate,
+          modelData.issueDate,
           version.data.duration
         );
 
         const projectStub = {
-          ...data,
+          ...modelData,
           migratedId: 'legacy-conversion', // this project is being converted from an old paper record
           status: dayJs(expiryDate).isBefore(dayJs()) ? 'expired' : 'active',
           expiryDate,
@@ -324,7 +326,7 @@ module.exports =
 
       const title = get(version, 'data.title', null);
       return Project.query(transaction).insertGraphAndFetch({
-        ...data,
+        ...modelData,
         title,
         version: normaliseProjectVersion(version)
       });
@@ -518,14 +520,14 @@ module.exports =
     if (action === 'update') {
       // update the amended date if granted licence
       if (grantedVersion) {
-        data.amendedDate = dayJs().toISOString();
+        modelData.amendedDate = dayJs().toISOString();
       }
 
       const patchVersionData = (version) => {
         // b/c experience fields used to be meta
         const experienceFields = {
           ...pick(meta, EXPERIENCE_FIELDS),
-          ...pick(data, EXPERIENCE_FIELDS)
+          ...pick(modelData, EXPERIENCE_FIELDS)
         };
         const patch = {
           data: {
@@ -536,8 +538,8 @@ module.exports =
           hbaFilename
         };
 
-        if (data.licenceHolderId !== version.licenceHolderId) {
-          patch.licenceHolderId = data.licenceHolderId;
+        if (modelData.licenceHolderId !== version.licenceHolderId) {
+          patch.licenceHolderId = modelData.licenceHolderId;
         }
 
         return version.$query(transaction).patchAndFetch(patch);
@@ -556,7 +558,7 @@ module.exports =
         .then(() =>
           Project.query(transaction).patchAndFetchById(
             id,
-            pick(data, ['licenceHolderId', 'amendedDate'])
+            pick(modelData, ['licenceHolderId', 'amendedDate'])
           )
         );
     }
@@ -571,8 +573,8 @@ module.exports =
       const duration = get(grantedVersion, 'data.duration');
 
       const patch = {
-        issueDate: dayJs(data.issueDate).toISOString(),
-        expiryDate: calculateExpiryDate(data.issueDate, duration)
+        issueDate: dayJs(modelData.issueDate).toISOString(),
+        expiryDate: calculateExpiryDate(modelData.issueDate, duration)
       };
 
       return project.$query(transaction).patchAndFetch(patch);
@@ -586,7 +588,7 @@ module.exports =
       }
 
       const patch = {
-        licenceNumber: data.licenceNumber
+        licenceNumber: modelData.licenceNumber
       };
 
       return project.$query(transaction).patchAndFetch(patch);
@@ -651,7 +653,7 @@ module.exports =
 
       const newProject = await Project.query(transaction).insert({
         ...omit(project, 'id'),
-        establishmentId: data.establishmentId,
+        establishmentId: modelData.establishmentId,
         previousEstablishmentId: project.establishmentId,
         previousProjectId: id,
         transferredInDate: transferDate
@@ -669,7 +671,7 @@ module.exports =
       await project.$query(transaction).patch({
         status: 'transferred',
         transferProjectId: newProject.id,
-        transferEstablishmentId: data.establishmentId,
+        transferEstablishmentId: modelData.establishmentId,
         transferredOutDate: transferDate
       });
       // remove draft AA records from old project
@@ -699,14 +701,14 @@ module.exports =
         .findById(project.licenceHolderId)
         .withGraphFetched('establishments');
 
-      if (!profile.establishments.find((e) => e.id === data.establishmentId)) {
+      if (!profile.establishments.find((e) => e.id === modelData.establishmentId)) {
         throw new Error(
           'Cannot transfer to an establishment the licence holder is not associated with'
         );
       }
 
       return Project.query(transaction).patchAndFetchById(id, {
-        establishmentId: data.establishmentId
+        establishmentId: modelData.establishmentId
       });
     }
 
@@ -766,5 +768,5 @@ module.exports =
       });
     }
 
-    return resolver({ Model: models.Project, action, data, id }, transaction);
+    return resolver({ Model: models.Project, action, data: modelData, id }, transaction);
   };

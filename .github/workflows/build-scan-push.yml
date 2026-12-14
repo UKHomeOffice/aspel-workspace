@@ -141,6 +141,13 @@ jobs:
       module: packages/asl-emailer
       image_name: aspel/aspel-emailer
 
+  stub:
+    uses: ./.github/workflows/build-scan-push-package.yml
+    secrets: inherit
+    with:
+      module: packages/asl-stub
+      image_name: aspel/aspel-stub
+
   metrics:
     uses: ./.github/workflows/build-scan-push-package.yml
     secrets: inherit
