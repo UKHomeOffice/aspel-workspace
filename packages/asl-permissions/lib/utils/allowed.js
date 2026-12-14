@@ -1,8 +1,8 @@
 const { some } = require('lodash');
 const { ref } = require('objection');
 
-function filterUserRolesByEstablishment(user, establishmentId) {
-  establishmentId = parseInt(establishmentId, 10);
+function filterUserRolesByEstablishment(user, id) {
+  const establishmentId = parseInt(id, 10);
   const roles = (user.roles || []).filter(role => role.establishmentId === establishmentId);
   const establishment = (user.establishments || []).find(e => e.id === establishmentId) || {};
   const permissionLevel = establishment.role;
@@ -10,8 +10,8 @@ function filterUserRolesByEstablishment(user, establishmentId) {
   return { ...user, roles, permissionLevel };
 }
 
-function userIsBlockedAtEstablishment(user, establishmentId) {
-  establishmentId = parseInt(establishmentId, 10);
+function userIsBlockedAtEstablishment(user, id) {
+  const establishmentId = parseInt(id, 10);
   const establishment = (user.establishments || []).find(e => e.id === establishmentId) || {};
   return establishment.role === 'blocked';
 }

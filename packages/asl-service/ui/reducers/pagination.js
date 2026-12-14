@@ -17,21 +17,20 @@ const paginate = ({ page, count, limit, totalCount }) => ({
 });
 
 const pagination = (state = INITIAL_STATE, action) => {
-  if (!state.hydrated) {
-    state = { ...INITIAL_STATE, ...state, hydrated: true };
-  }
+  const hydratedState = state.hydrated ? state : { ...INITIAL_STATE, ...state, hydrated: true };
+
   switch (action.type) {
     case 'SET_FILTER':
     case 'SET_FILTERS':
-      return paginate({ ...state, page: INITIAL_STATE.page });
+      return paginate({ ...hydratedState, page: INITIAL_STATE.page });
     case 'SET_PAGE':
-      return paginate({ ...state, page: action.page });
+      return paginate({ ...hydratedState, page: action.page });
     case 'RECEIVE_ITEMS':
-      return paginate({ ...state, count: action.count, totalCount: action.totalCount });
+      return paginate({ ...hydratedState, count: action.count, totalCount: action.totalCount });
     case 'SET_LIMIT':
-      return paginate({ ...state, limit: action.limit });
+      return paginate({ ...hydratedState, limit: action.limit });
   }
-  return { ...state, ...paginate(state) };
+  return { ...hydratedState, ...paginate(hydratedState) };
 };
 
 module.exports = pagination;

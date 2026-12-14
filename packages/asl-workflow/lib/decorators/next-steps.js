@@ -1,7 +1,7 @@
 const getNextStepsForUser = require('../flow/get-next-steps-for-user');
 const { resubmitted } = require('../flow/status');
 
-module.exports = settings => {
+module.exports = _settings => {
 
   return (c, user) => {
 
@@ -11,12 +11,12 @@ module.exports = settings => {
 
     return getNextStepsForUser(c, user.profile)
       .then(nextSteps => {
-        if (c.data.model === 'project' && c.data.action === 'grant') {
-          nextSteps = nextSteps.filter(s => s.id !== resubmitted.id);
-        }
         return {
           ...c,
-          nextSteps
+          nextSteps:
+            c.data.model === 'project' && c.data.action === 'grant'
+              ? nextSteps.filter(s => s.id !== resubmitted.id)
+              : nextSteps
         };
       });
 

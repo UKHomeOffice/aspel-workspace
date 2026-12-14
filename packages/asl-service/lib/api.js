@@ -8,11 +8,11 @@ module.exports = (root, defaults = {}) => {
     const headers = Object.assign({}, defaults.headers, options.headers);
     const query = Object.assign({}, defaults.query, options.query);
 
-    options = Object.assign({}, defaults, options, { headers, query });
+    const normalisedOptions = Object.assign({}, defaults, options, { headers, query });
 
-    const url = `${root}${path}?${qs.stringify(options.query)}`;
+    const url = `${root}${path}?${qs.stringify(normalisedOptions.query)}`;
 
-    return fetch(url, options).response
+    return fetch(url, normalisedOptions).response
       .then(response => {
         return response.json()
           .then(json => {

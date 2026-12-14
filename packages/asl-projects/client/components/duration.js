@@ -40,12 +40,12 @@ const Duration = ({ name, error, label, hint, value = {}, onChange }) => {
   }, [years]);
 
   const onFieldChange = (key, value) => {
-    value = parseInt(value);
+    const parsed = parseInt(value);
     if (key === 'years') {
-      setYears(value);
+      setYears(parsed);
     }
     if (key === 'months') {
-      setMonths(value);
+      setMonths(parsed);
     }
   };
 

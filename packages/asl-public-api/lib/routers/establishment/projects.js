@@ -165,13 +165,11 @@ const loadVersions = (req, res, next) => {
         )
     })
     .orderBy('createdAt', 'desc')
-    .then((versions) => {
+    .then((data) => {
       // remove hba token if not an asru user
-      if (!req.user.profile.asruUser) {
-        versions = versions.map((version) => {
-          return omit(version, 'hbaToken', 'hbaFilename');
-        });
-      }
+      const versions = !req.user.profile.asruUser
+        ? data.map((version) => omit(version, 'hbaToken', 'hbaFilename'))
+        : data;
       // if most recent version is a draft, include this.
       const draft =
         versions && versions[0] && versions[0].status === 'draft'
@@ -448,7 +446,8 @@ router.get('/ras-due', (req, res, next) => {
     .catch(next);
 });
 
-router.get('/cat-e',
+router.get(
+  '/cat-e',
   permissions('project.read.catE'),
   async (req, res, next) => {
     const { Project } = req.models;
@@ -457,7 +456,7 @@ router.get('/cat-e',
       return next(new BadRequestError('Missing establishment id'));
     }
 
-    const {sort, limit = 10, offset = 0} = req.query ?? {};
+    const { sort, limit = 10, offset = 0 } = req.query ?? {};
 
     try {
       let query = Project.query()
@@ -479,12 +478,12 @@ router.get('/cat-e',
         `)
         .where({ 'projects.status': 'active' })
         .where({ 'projects.establishmentId': req.establishment.id })
-        .whereRaw("(pv.data->>'training-licence')::boolean = true");
+        .whereRaw('(pv.data->>\'training-licence\')::boolean = true');
 
       if (sort?.column) {
-        query = Project.orderBy({query, sort});
+        query = Project.orderBy({ query, sort });
       }
-      query = Project.paginate({query, limit, offset});
+      query = Project.paginate({ query, limit, offset });
 
       const { results, total } = await query;
       res.meta.total = total;

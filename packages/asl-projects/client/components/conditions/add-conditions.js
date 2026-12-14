@@ -87,8 +87,8 @@ function AddConditions({
 
   const setEdited = key => edited => {
     const reminders = edited.reminders;
-    edited = (typeof edited === 'object' && edited.content) ? edited.content : edited;
-    setConditions(conditions.map(c => c.key === key ? ({ ...c, edited, reminders }) : c));
+    const content = (typeof edited === 'object' && edited.content) ? edited.content : edited;
+    setConditions(conditions.map(c => c.key === key ? ({ ...c, edited: content, reminders }) : c));
   };
 
   const revert = key => () => setEdited(key)(null);

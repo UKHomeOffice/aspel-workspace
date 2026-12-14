@@ -46,9 +46,8 @@ export const resolveOption = (option, props) => {
 };
 
 export const normaliseChoiceValue = value => {
-  value = coerceChoiceValue(value);
-  if (typeof value === 'string') return value.trim().toLowerCase();
-  return value;
+  const normalised = coerceChoiceValue(value);
+  return typeof normalised === 'string' ? normalised.trim().toLowerCase() : normalised;
 };
 
 export const choiceValuesMatch = (left, right) => {

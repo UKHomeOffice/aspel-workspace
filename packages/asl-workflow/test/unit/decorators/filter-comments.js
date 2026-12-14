@@ -5,7 +5,7 @@ const decorator = require('../../../lib/decorators/filter-comments');
 const History = require('../../helpers/history');
 
 const users = {
-  anon: { },
+  anon: {},
   asru: { profile: { asruUser: true } },
   external: { profile: { asruUser: false } }
 };
@@ -25,15 +25,9 @@ const assertComments = async (task, user, expected) => {
   const result = await decorator(settings)(task.model, user);
   const comments = result.comments;
   assert.equal(comments.length, expected.length);
-  expected = expected.map(e => {
-    if (typeof e === 'string') {
-      return {
-        comment: e
-      };
-    }
-    return e;
-  });
-  expected.forEach((item, i) => sinon.assert.match(comments[i], item));
+  expected
+    .map(e => typeof e === 'string' ? { comment: e } : e)
+    .forEach((item, i) => sinon.assert.match(comments[i], item));
 };
 
 describe('Comment filtering', () => {

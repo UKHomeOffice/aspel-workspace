@@ -32,11 +32,10 @@ module.exports = settings => {
   router.use(morgan(`${morgan.short} - :user`, { stream: logger.stream }));
   router.use((req, res, next) => {
     req.log = (level, msg) => {
-      if (msg === undefined) {
-        msg = level;
-        level = 'info';
-      }
-      logger.log(level, msg);
+      logger.log(
+        msg === undefined ? 'info' : level,
+        msg === undefined ? level : msg
+      );
     };
     next();
   });

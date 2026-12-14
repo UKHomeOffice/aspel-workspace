@@ -4,23 +4,23 @@ module.exports = ({ models }) => ({ action, data }, transaction) => {
 
   const { Permission, Project } = models;
 
-  if (data) {
-    data = pick(data, Object.keys(Permission.jsonSchema.properties));
-  }
+  const modelData = data && pick(data, Object.keys(Permission.jsonSchema.properties));
 
   if (action === 'update') {
     return Permission.query(transaction)
-      .patch({ role: data.role }).where({profileId: data.profileId, establishmentId: data.establishmentId}).returning('*');
+      .patch({ role: modelData.role })
+      .where({profileId: modelData.profileId, establishmentId: modelData.establishmentId})
+      .returning('*');
   }
 
   if (action === 'delete') {
     return Permission.query(transaction).hardDelete()
-      .where({profileId: data.profileId, establishmentId: data.establishmentId})
+      .where({profileId: modelData.profileId, establishmentId: modelData.establishmentId})
       .returning('*')
       .then(result => {
         return Project.query(transaction)
           .delete()
-          .where({licenceHolderId: data.profileId, establishmentId: data.establishmentId, status: 'inactive'})
+          .where({licenceHolderId: modelData.profileId, establishmentId: modelData.establishmentId, status: 'inactive'})
           .then(() => result);
       });
   }

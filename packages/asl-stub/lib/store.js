@@ -28,12 +28,11 @@ class Store {
 
   push(item) {
     const now = moment();
-    item = {
+    this._items.push({
       ...item,
       timestamp: now,
       expireAt: now.clone().add(this.lifetime)
-    };
-    this._items.push(item);
+    });
   }
 }
 

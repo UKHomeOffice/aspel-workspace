@@ -20,9 +20,9 @@ const findRootElem = (document, block) => {
 const unwrapBlock = (editor, block) => {
   const { value } = editor;
   const { document } = value;
-  block = block || value.startBlock;
+  const normalisedBlock = block || value.startBlock;
 
-  const parent = document.getParent(block.key);
+  const parent = document.getParent(normalisedBlock.key);
 
   if (parent.object === 'document' || parent.type === 'table-cell') {
     return null;
@@ -30,7 +30,7 @@ const unwrapBlock = (editor, block) => {
 
   editor.withoutNormalizing(() => {
     editor.unwrapBlockByKey(parent.key);
-    unwrapBlock(editor, block);
+    unwrapBlock(editor, normalisedBlock);
   });
 
 };

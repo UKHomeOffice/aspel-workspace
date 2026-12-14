@@ -54,8 +54,8 @@ const mapStateToProps = ({
   }
 },
 { playback }) => {
-  playback = isFunction(playback) ? playback(project) : playback;
-  if (!playback) {
+  const resolvedPlayback = isFunction(playback) ? playback(project) : playback;
+  if (!resolvedPlayback) {
     return null;
   }
   let step;
@@ -65,14 +65,14 @@ const mapStateToProps = ({
   const section = findKey(subsections, subsection => {
     if (subsection.steps) {
       return subsection.steps.find((s, index) => {
-        field = s.fields.find(f => f.name === playback);
+        field = s.fields.find(f => f.name === resolvedPlayback);
         if (field) {
           step = index;
           return true;
         }
       });
     }
-    field = (subsection.fields || []).find(f => f.name === playback);
+    field = (subsection.fields || []).find(f => f.name === resolvedPlayback);
     return field;
   });
   return {

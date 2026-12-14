@@ -1,14 +1,12 @@
-module.exports = (Model, data) => (req, res, next) => {
-  if (typeof Model === 'string') {
-    Model = req.models[Model];
-  }
-  if (!data) {
-    data = {
+module.exports = (modelOrName, data) => (req, res, next) => {
+  const Model = typeof modelOrName === 'string' ? req.models[modelOrName] : modelOrName;
+
+  const err = Model.validate(
+    data || {
       ...req.body.data,
       establishmentId: req.establishment.id
-    };
-  }
-  const err = Model.validate(data);
+    }
+  );
 
   return err ? next(err) : next();
 };

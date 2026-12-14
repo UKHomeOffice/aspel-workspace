@@ -24,21 +24,17 @@ module.exports = settings => {
         res.meta.cache = data.cache;
         res.meta.total = data.length;
 
-        if (progress === 'closed') {
-          // don't return unassigned counts
-          data = data.filter(row => row.assignedTo.id !== 'unassigned');
-        }
+        const rows = progress === 'closed'
+          ? data.filter(row => row.assignedTo.id !== 'unassigned')
+          : data;
 
         const role = get(filters, 'role[0]');
 
-        if (role === 'inspector') {
-          data = data.filter(row => row.assignedTo.asruInspector);
+        switch (role) {
+          case 'inspector': return rows.filter(row => row.assignedTo.asruInspector);
+          case 'licensing':return rows.filter(row => row.assignedTo.asruLicensing);
+          default:return rows;
         }
-        if (role === 'licensing') {
-          data = data.filter(row => row.assignedTo.asruLicensing);
-        }
-
-        return data;
       })
       .then(data => {
         if (!sort.column) {

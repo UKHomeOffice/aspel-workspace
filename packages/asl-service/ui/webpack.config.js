@@ -31,9 +31,7 @@ const normalise = settings => {
 
 module.exports = dirs => {
 
-  dirs = [].concat(dirs);
-
-  const entry = dirs.reduce((all, project) => {
+  const entry = [].concat(dirs).reduce((all, project) => {
 
     const settings = normalise(project);
 

@@ -38,9 +38,9 @@ const featureFlag = require('./feature-flag');
 
 const base64 = require.resolve('js-base64');
 
-module.exports = settings => {
+module.exports = rawSettings => {
 
-  settings = normalise(settings);
+  let settings = normalise(rawSettings);
 
   settings = Object.assign({
     assets: path.resolve(settings.root, './public'),
@@ -48,7 +48,7 @@ module.exports = settings => {
   }, settings);
 
   const app = express();
-  const staticrouter = express.Router();
+  const staticRouter = express.Router();
   const router = express.Router();
 
   app.set('trust proxy', true);
@@ -112,7 +112,7 @@ module.exports = settings => {
       });
     } catch (err) {
       console.error('JSX render error:', err);
-      callback(err); // still ok here because outer try/catch won't conflict
+      callback(err); // still OK here because outer try/catch won't conflict
     }
   });
 
@@ -121,7 +121,7 @@ module.exports = settings => {
     path.join(__dirname, 'views')
   ]);
 
-  app.use(staticrouter);
+  app.use(staticRouter);
 
   if (settings.assets) {
     app.get('/public/js/common/base64.js', (req, res) => res.sendFile(base64));
@@ -238,7 +238,7 @@ module.exports = settings => {
     param: (...args) => router.param(...args),
     protect: (...args) => app.protect(...args),
     listen: (...args) => app.listen(...args),
-    static: staticrouter,
+    static: staticRouter,
     use: (...args) => router.use(...args)
   });
 
