@@ -2,8 +2,6 @@ import React from 'react';
 import { connect } from 'react-redux';
 import classnames from 'classnames';
 import isEmpty from 'lodash/isEmpty';
-import docxRenderer from './renderers/docx';
-import pplRenderer from './renderers/ppl';
 import schemaMap from '../../schema';
 
 const mapStateToProps = (state, props) => {
@@ -22,9 +20,17 @@ const mapStateToProps = (state, props) => {
 };
 
 class DownloadLink extends React.Component {
+  getRenderer = () => {
+    if (this.props.renderer === 'ppl') {
+      return import('./renderers/ppl').then(m => m.default);
+    }
+
+    return import('./renderers/docx').then(m => m.default);
+  };
+
   generate = () => {
     return Promise.resolve()
-      .then(() => this.props.renderer === 'ppl' ? pplRenderer : docxRenderer)
+      .then(() => this.getRenderer())
       .then(renderer => renderer(this.props.application).render(this.props));
   };
 
