@@ -5,23 +5,19 @@ module.exports = ({ Model, action, data, id }, transaction) => {
     return Promise.reject(new Error(`id is required on ${action}`));
   }
 
-  if (data) {
-    if (Array.isArray(data)) {
-      data = data.map(d => pick(d, Object.keys(Model.jsonSchema.properties)));
-    } else {
-      data = pick(data, Object.keys(Model.jsonSchema.properties));
-    }
-  }
+  const modelData = data && Array.isArray(data)
+    ? data.map(d => pick(d, Object.keys(Model.jsonSchema.properties)))
+    : data && pick(data, Object.keys(Model.jsonSchema.properties));
 
   if (action === 'create') {
     return Model.query(transaction)
-      .insert(data)
+      .insert(modelData)
       .returning('*');
   }
 
   if (action === 'update') {
     return Model.query(transaction)
-      .patchAndFetchById(id, data);
+      .patchAndFetchById(id, modelData);
   }
 
   if (action === 'delete') {

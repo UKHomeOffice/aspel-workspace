@@ -1,4 +1,5 @@
 import React from 'react';
+import {clamp} from 'lodash';
 
 import flatten from 'lodash/flatten';
 
@@ -19,9 +20,13 @@ class Wizard extends React.Component {
   }
 
   goto(step) {
-    step = Math.min(step, this.props.children.length - 1);
-    step = Math.max(step, 0);
-    this.props.onProgress && this.props.onProgress(step);
+    this.props.onProgress && this.props.onProgress(
+      clamp(
+        step,
+        0,
+        Math.max(this.props.children.length - 1, 0)
+      )
+    );
   }
 
   render() {

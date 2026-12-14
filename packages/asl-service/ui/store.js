@@ -24,10 +24,12 @@ function persistStateMiddleware(storeAPI) {
 }
 
 module.exports = function configureAppStore(preloadedState = {}) {
+  const isDevelopment = process.env.NODE_ENV === 'development';
+
   return configureStore({
     reducer: rootReducer,
     middleware: getDefaultMiddleware => getDefaultMiddleware().concat(persistStateMiddleware),
     preloadedState,
-    devTools: true
+    devTools: isDevelopment
   });
 };

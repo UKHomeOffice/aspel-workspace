@@ -18,9 +18,7 @@ function ConditionsPage({
   isPreview,
   ...props
 }) {
-  if (isPreview) {
-    editConditions = false;
-  }
+  const canEditConditions = editConditions && !isPreview;
 
   if (!showConditions) {
     return null;
@@ -29,7 +27,7 @@ function ConditionsPage({
   const conditions = (values.conditions || [])
     .filter(condition => condition.type === type)
     // don't show deleted conditions in read-only mode
-    .filter(condition => editConditions || !condition.deleted);
+    .filter(condition => canEditConditions || !condition.deleted);
 
   function save(vals) {
     setAdding(false);
@@ -43,13 +41,13 @@ function ConditionsPage({
   return (
     <Fragment>
       {
-        editConditions && <div className="grey"><Markdown>{conditions.length ? intro : emptyIntro}</Markdown></div>
+        canEditConditions && <div className="grey"><Markdown>{conditions.length ? intro : emptyIntro}</Markdown></div>
       }
       {
-        !editConditions && !conditions.length && <div className="grey"><Markdown>{emptyIntroReadOnly}</Markdown></div>
+        !canEditConditions && !conditions.length && <div className="grey"><Markdown>{emptyIntroReadOnly}</Markdown></div>
       }
       {
-        editConditions && <RetrospectiveAssessment />
+        canEditConditions && <RetrospectiveAssessment />
       }
       <Conditions
         scope="project"
@@ -58,7 +56,7 @@ function ConditionsPage({
         {...props}
       />
       {
-        editConditions && (
+        canEditConditions && (
           <Fragment>
             {
               adding

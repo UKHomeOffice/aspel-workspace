@@ -81,13 +81,11 @@ class EventWrapper {
       });
   }
 
-  redirect(result) {
+  redirect(resultOrId) {
     if (this.event !== 'pre-create') {
       throw new Error('Can only `redirect` on `pre-create` events');
     }
-    if (typeof result === 'string') {
-      result = { id: result };
-    }
+    const result = typeof resultOrId === 'string' ? { id: resultOrId } : resultOrId;
     const { id } = result;
     if (!id) {
       throw new Error('`redirect` must be called with an id or an object with an id property');

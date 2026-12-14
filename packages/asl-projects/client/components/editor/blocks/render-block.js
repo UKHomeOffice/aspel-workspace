@@ -4,15 +4,15 @@ import { Button } from '@ukhomeoffice/react-components';
 
 function Image({ src, token, remove, loading }) {
   const imageRoot = useSelector(state => state.static.imageRoot || '/attachment');
-  if (!src && token) {
-    src = `${imageRoot}/${token}`;
-  }
   return (
     <div className="image-wrapper">
       <div className="image-overlay">
         <Button onClick={remove} className="button-warning">Remove image</Button>
       </div>
-      <p>{ loading ? 'Saving image...' : <img src={src} /> }</p>
+      <p>{ loading
+        ? 'Saving image...'
+        : <img alt ="user provided image" src={!src && token ? `${imageRoot}/${token}` : src} />
+      }</p>
     </div>
   );
 }

@@ -10,11 +10,12 @@ const INITIAL_STATE = {
   previousProtocols: {}
 };
 
-export default function applicationReducer(state = INITIAL_STATE, action) {
+export default function applicationReducer(rawState = INITIAL_STATE, action) {
   // use defaults for missing props from server.
-  if (!state.hydrated) {
-    state = { ...INITIAL_STATE, ...state, hydrated: true };
-  }
+  const state = rawState.hydrated
+    ? rawState
+    : { ...INITIAL_STATE, ...rawState, hydrated: true };
+
   switch (action.type) {
     case types.IS_SYNCING:
       return {

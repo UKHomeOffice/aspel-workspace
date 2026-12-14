@@ -1,8 +1,7 @@
 const flow = require('../../lib/flow');
 
-const History = (model) => {
-
-  model = model || {
+const History = (data) => {
+  const model = data || {
     status: 'new',
     withASRU: false,
     createdAt: '2019-09-20T10:00:00.000Z',

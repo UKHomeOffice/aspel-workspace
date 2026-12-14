@@ -1,6 +1,5 @@
 module.exports = isAmendment => query => {
-  isAmendment = !!(isAmendment === true || isAmendment === 'true');
-  if (isAmendment) {
+  if (isAmendment === true || isAmendment === 'true') {
     return query.whereJsonSupersetOf('data', { modelData: { status: 'active' } });
   }
 
