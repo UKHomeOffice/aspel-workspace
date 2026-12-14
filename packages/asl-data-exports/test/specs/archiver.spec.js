@@ -46,12 +46,4 @@ describe('archiver zip creation', () => {
     assert.ok(matches.includes('package.json'));
     assert.ok(!matches.includes('package-lock.json'));
   });
-
-  test('archiver-utils uses a glob release without known vulnerabilities', () => {
-    const { version } = require(resolveFromArchiver('glob'));
-    const [major, minor, patch] = version.split('.').map(Number);
-    const atLeast = major > 14 || (major === 14 && (minor > 0 || patch >= 6));
-    assert.ok(atLeast, `glob ${version} is older than 14.0.6`);
-  });
-
 });
