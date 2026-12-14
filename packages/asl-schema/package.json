@@ -1,6 +1,6 @@
 {
   "name": "@asl/schema",
-  "version": "11.1.10",
+  "version": "11.1.11",
   "description": "Sequelize schema for licensing models",
   "main": "index.js",
   "scripts": {

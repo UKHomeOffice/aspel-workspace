@@ -1,0 +1,108 @@
+name: build-scan-push-package
+
+on:
+  workflow_call:
+    inputs:
+      module:
+        description: Module path, e.g. packages/asl
+        type: string
+        required: true
+      image_name:
+        description: ECR repository name, e.g. aspel/aspel-public-ui
+        type: string
+        required: true
+      aws_region:
+        type: string
+        default: eu-west-2
+      postgres_user:
+        type: string
+        default: ''
+      postgres_image:
+        type: string
+        default: postgres
+      databases:
+        type: string
+        default: ''
+      localstack:
+        type: boolean
+        default: false
+      test_env:
+        type: string
+        default: ''
+      pre_test:
+        type: string
+        default: ''
+      lint_script:
+        type: string
+        default: ''
+    secrets:
+      EXEMPTIONS_APP_ID:
+        required: false
+      EXEMPTIONS_APP_PRIVATE_KEY:
+        required: false
+      ROLE_TO_ASSUME:
+        required: true
+      AWS_ECR_ACCOUNT_ID:
+        required: true
+    outputs:
+      pushed:
+        description: Whether an image was pushed (false when the module is unchanged)
+        value: ${{ jobs.build-scan-push.outputs.pushed }}
+      image:
+        value: ${{ inputs.image_name }}
+      tag:
+        value: ${{ github.sha }}
+
+jobs:
+  build-scan-push:
+    name: "${{ inputs.image_name }}: Build, scan and push"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      pushed: ${{ steps.build.outputs.changed }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Build and scan
+        id: build
+        uses: ./.github/actions/build-scan
+        with:
+          module: ${{ inputs.module }}
+          image_name: ${{ inputs.image_name }}
+          postgres_user: ${{ inputs.postgres_user }}
+          postgres_image: ${{ inputs.postgres_image }}
+          databases: ${{ inputs.databases }}
+          localstack: ${{ inputs.localstack }}
+          test_env: ${{ inputs.test_env }}
+          pre_test: ${{ inputs.pre_test }}
+          lint_script: ${{ inputs.lint_script }}
+          exemptions_app_id: ${{ secrets.EXEMPTIONS_APP_ID }}
+          exemptions_app_private_key: ${{ secrets.EXEMPTIONS_APP_PRIVATE_KEY }}
+
+      - name: Assume AWS role
+        if: ${{ steps.build.outputs.changed == 'true' }}
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.ROLE_TO_ASSUME }}
+          aws-region: ${{ inputs.aws_region }}
+
+      - name: Login to Amazon ECR
+        if: ${{ steps.build.outputs.changed == 'true' }}
+        uses: aws-actions/amazon-ecr-login@v2
+
+      # Pushes the image that was scanned rather than rebuilding it
+      - name: Push Docker image to ECR
+        if: ${{ steps.build.outputs.changed == 'true' }}
+        env:
+          IMAGE_NAME: ${{ inputs.image_name }}
+          ECR_IMAGE: ${{ secrets.AWS_ECR_ACCOUNT_ID }}.dkr.ecr.${{ inputs.aws_region }}.amazonaws.com/${{ inputs.image_name }}
+        run: |
+          for tag in "${{ github.sha }}" latest; do
+            docker tag "${IMAGE_NAME}:${{ github.sha }}" "${ECR_IMAGE}:${tag}"
+            docker push "${ECR_IMAGE}:${tag}"
+          done

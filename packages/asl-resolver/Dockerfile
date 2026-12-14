@@ -29,8 +29,10 @@ RUN --mount=type=secret,id=token \
 
 FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5
 
+# npm is only used to run scripts; its bundled tar (vulnerable, no npm release fixes it) is only needed for pack/install
 RUN apk upgrade --no-cache && \
-    npm install -g npm@11.21.3
+    npm install -g npm@11.21.3 && \
+    rm -rf /usr/local/lib/node_modules/npm/node_modules/tar
 
 COPY --from=builder /app /app
 

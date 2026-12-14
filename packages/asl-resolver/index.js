@@ -8,12 +8,16 @@ const logger = Logger(config);
 const handleMessage = require('./lib/worker')({ ...config, logger });
 
 const configParams = {
-  region: config.sqs.region,
-  credentials: {
+  region: config.sqs.region
+};
+
+// Static keys when provided (ACP); otherwise the AWS SDK default chain (e.g. EKS Pod Identity).
+if (config.sqs.accessKey) {
+  configParams.credentials = {
     accessKeyId: config.sqs.accessKey,
     secretAccessKey: config.sqs.secret
-  }
-};
+  };
+}
 if (config.s3.localstackUrl) {
   configParams.endpoint = config.s3.localstackUrl;
   configParams.sslEnabled = false;
