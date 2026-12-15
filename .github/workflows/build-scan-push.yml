@@ -212,7 +212,7 @@ jobs:
   # tell aspel-deployments which commit was built and which images were actually pushed with it.
   # A module that did not change is not pushed (its "pushed" output is false), so it is left out of the list.
   notify-deployments:
-    needs: [public-ui, public-api, internal-ui, internal-api, search, permissions, workflow, resolver, attachments, notifications, emailer, metrics, data-exports, schema, toolbox]
+    needs: [public-ui, public-api, internal-ui, internal-api, search, permissions, workflow, resolver, attachments, notifications, emailer, stub, metrics, data-exports, schema, toolbox]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -221,12 +221,15 @@ jobs:
           GH_TOKEN: ${{ secrets.DEPLOYMENTS_DISPATCH_TOKEN }}
           NEEDS_JSON: ${{ toJSON(needs) }}
         run: |
-          images=$(jq -c '[.[] | select(.outputs.pushed == "true") | .outputs.image] | sort' <<< "$NEEDS_JSON")
+          images=$(jq -c 'to_entries
+            | map(select(.value.outputs.pushed == "true")
+              | {id: .key, image: .value.outputs.image, tag: .value.outputs.tag, digest: .value.outputs.digest})
+            | sort_by(.id)' <<< "$NEEDS_JSON")
           echo "Images pushed for $GITHUB_SHA: $images"
           if [ "$images" = "[]" ]; then
             echo "No image changed for this commit, nothing to tell aspel-deployments."
             exit 0
           fi
-          jq -n --arg sha "$GITHUB_SHA" --argjson images "$images" \
-            '{event_type: "aspel-workspace-built", client_payload: {sha: $sha, images: $images}}' |
+          jq -n --argjson images "$images" \
+            '{event_type: "aspel-workspace-built", client_payload: {images: $images}}' |
             gh api repos/Home-Office-Digital/aspel-deployments/dispatches --input -
