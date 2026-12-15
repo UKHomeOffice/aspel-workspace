@@ -10,6 +10,8 @@ module.exports = settings => {
 
   app.use(nocache());
 
+  app.get(['/healthcheck', '/healthcheck/ready'], (req, res) => res.json({ status: 'ok' }));
+
   app.get('/requests', (req, res) => res.json(store.items));
   app.get('/flush', (req, res) => {
     store.flush();
@@ -18,7 +20,7 @@ module.exports = settings => {
 
   app.use('/notifications', notifications(settings));
 
-  app.use(bodyParser.json(), (req, res, next) => {
+  app.use(bodyParser.json(), (req, res) => {
     store.push({ path: req.path, method: req.method, body: req.body });
     res.json({});
   });
