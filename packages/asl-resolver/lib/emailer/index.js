@@ -1,4 +1,3 @@
-const fetch = require('r2');
 const { isEmpty } = require('lodash');
 
 module.exports = ({ host, registerService }, logger) => {
@@ -49,7 +48,7 @@ module.exports = ({ host, registerService }, logger) => {
       }
 
       return Promise.resolve()
-        .then(() => fetch(`${host}/${email.template}`, { method: 'POST', json }).response)
+        .then(() => fetch(`${host}/${email.template}`, { method: 'POST', headers: { 'Content-type': 'application/json' }, body: JSON.stringify(json) }))
         .catch(error => {
           logger.error(failMessage);
           logger.error('error was: ', error);

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Readable } from 'stream';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { get } from 'lodash';
 import filenamify from 'filenamify';
@@ -89,7 +90,7 @@ module.exports = settings => {
         }
 
         res.attachment(`${filenamify(req.pdf.filename || filename)}.pdf`);
-        response.body.pipe(res);
+        Readable.fromWeb(response.body).pipe(res);
       })
       .catch(next);
   };

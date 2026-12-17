@@ -1,4 +1,5 @@
 import React from 'react';
+import { Readable } from 'stream';
 import { createStore } from 'redux';
 import { Router } from 'express';
 import filenamify from 'filenamify';
@@ -57,7 +58,7 @@ module.exports = settings => {
         pdf({ body, header, footer, hasStatusBanner })
           .then(response => {
             res.attachment(`${filenamify(establishment.name)}.pdf`);
-            response.body.pipe(res);
+            Readable.fromWeb(response.body).pipe(res);
           })
           .catch(next);
       })

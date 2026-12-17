@@ -1,6 +1,3 @@
-const request = require('r2');
-const URLSearchParams = require('url-search-params');
-
 module.exports = (settings) => ({
   grantToken: () => {
     return Promise.resolve()
@@ -14,7 +11,7 @@ module.exports = (settings) => ({
 
         const opts = { method: 'POST', body };
 
-        return request(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts).response;
+        return fetch(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts);
       })
       .then(response => {
         return response.json()
@@ -39,13 +36,13 @@ module.exports = (settings) => ({
             'Content-type': 'application/json',
             Authorization: `Bearer ${accessToken}`
           },
-          json: {
+          body: JSON.stringify({
             username: user.email, // user.email is the new email address being requested
             email: user.email
-          }
+          })
         };
 
-        return request(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}`, opts).response;
+        return fetch(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}`, opts);
       })
       .then(response => {
         if (response.status > 399) {

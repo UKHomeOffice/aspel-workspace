@@ -1,10 +1,10 @@
-const fetch = require('r2');
 
 module.exports = settings => ({ body, header, footer, hasStatusBanner, landscape = false }) => {
 
   const params = {
     method: 'POST',
-    json: {
+    headers: { 'Content-type': 'application/json' },
+    body: JSON.stringify({
       template: body,
       noRender: true,
       pdfOptions: {
@@ -19,10 +19,10 @@ module.exports = settings => ({ body, header, footer, hasStatusBanner, landscape
           bottom: 125
         }
       }
-    }
+    })
   };
 
-  return fetch(`${settings.pdfService}/convert`, params).response
+  return fetch(`${settings.pdfService}/convert`, params)
     .then(response => {
       if (response.status > 299) {
         throw new Error(`Error generating PDF - generator responded ${response.status}`);

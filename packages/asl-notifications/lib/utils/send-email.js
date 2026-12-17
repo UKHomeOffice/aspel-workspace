@@ -1,10 +1,10 @@
 const { pick } = require('lodash');
-const fetch = require('r2');
 
 module.exports = ({ emailServiceHost }) => notification => {
   const params = {
     method: 'POST',
-    json: pick(notification, 'to', 'name', 'subject', 'html')
+    headers: { 'Content-type': 'application/json' },
+    body: JSON.stringify(pick(notification, 'to', 'name', 'subject', 'html'))
   };
-  return fetch(`${emailServiceHost}/custom`, params).response;
+  return fetch(`${emailServiceHost}/custom`, params);
 };
