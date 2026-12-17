@@ -1,5 +1,4 @@
 const qs = require('qs');
-const fetch = require('r2');
 
 module.exports = (root, defaults = {}) => {
 
@@ -8,11 +7,21 @@ module.exports = (root, defaults = {}) => {
     const headers = Object.assign({}, defaults.headers, options.headers);
     const query = Object.assign({}, defaults.query, options.query);
 
-    const normalisedOptions = Object.assign({}, defaults, options, { headers, query });
+    const { json: jsonBody, query: _query, ...fetchOptions } = Object.assign({}, defaults, options);
+    const normalisedOptions = { ...fetchOptions, headers, query };
+
+    if (jsonBody !== undefined) {
+      normalisedOptions.body = JSON.stringify(jsonBody);
+      const merged = new Headers(headers);
+      if (!merged.has('content-type')) {
+        merged.set('content-type', 'application/json');
+      }
+      normalisedOptions.headers = merged;
+    }
 
     const url = `${root}${path}?${qs.stringify(normalisedOptions.query)}`;
 
-    return fetch(url, normalisedOptions).response
+    return fetch(url, normalisedOptions)
       .then(response => {
         return response.json()
           .then(json => {

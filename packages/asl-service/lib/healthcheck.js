@@ -1,46 +1,37 @@
-const fetch = require('r2');
 const { get } = require('lodash');
 const { Router } = require('express');
 
 module.exports = (settings = {}) => {
   const router = Router();
 
-  const ping = url => {
+  const ping = async url => {
     if (!url) {
       return false;
     }
-    return fetch(`${url}/healthcheck`)
-      .then(response => {
-        if (response.status !== 200) {
-          return { url, status: response.status };
-        }
-        return false;
-      })
-      .catch(() => {
-        return { url, status: null };
-      });
+    try {
+      const response = await fetch(`${url}/healthcheck`, { signal: AbortSignal.timeout(5000) });
+      return response.status === 200 ? false : { url, status: response.status };
+    } catch (e) {
+      return { url, status: null };
+    }
   };
 
-  router.get('/ready', (req, res, next) => {
-    const services = [
-      settings.api,
-      settings.workflow,
-      get(settings, 'auth.permissions')
-    ];
-    Promise.all(services.map(ping))
-      .then(responses => {
-        const down = responses.filter(Boolean);
-        if (down.length) {
-          res.status(500);
-          res.json({
-            status: 'failed',
-            down
-          });
-        } else {
-          res.json({ status: 'ok' });
-        }
-      })
-      .catch(next);
+  router.get('/ready', async (req, res, next) => {
+    try {
+      const services = [
+        settings.api,
+        settings.workflow,
+        get(settings, 'auth.permissions')
+      ];
+      const down = (await Promise.all(services.map(ping))).filter(Boolean);
+      if (down.length) {
+        res.status(500);
+        return res.json({ status: 'failed', down });
+      }
+      res.json({ status: 'ok' });
+    } catch (e) {
+      next(e);
+    }
   });
 
   router.get('/', (req, res, next) => {
