@@ -1,7 +1,6 @@
 import React, { useState, useEffect, Fragment } from 'react';
 import dayJs from '@ukhomeoffice/asl-components/dayjs';
 import { useSelector } from 'react-redux';
-import fetch from 'r2';
 import { Inset, Snippet, Form } from '@ukhomeoffice/asl-components';
 import { Button } from '@ukhomeoffice/react-components';
 import Markdown from 'react-markdown';
@@ -97,7 +96,7 @@ export default function Row({ model }) {
     if (!waived) {
       return;
     }
-    fetch(`${url}/history?profileId=${profile.id}`).response
+    fetch(`${url}/history?profileId=${profile.id}`)
       .then(response => response.json())
       .then(response => {
         setWaiver(response);

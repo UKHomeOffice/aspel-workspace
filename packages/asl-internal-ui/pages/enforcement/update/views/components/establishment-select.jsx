@@ -1,6 +1,5 @@
 import React, { useState, useEffect, Fragment } from 'react';
 import { useSelector } from 'react-redux';
-import fetch from 'r2';
 import AccessibleAutocomplete from 'accessible-autocomplete/react';
 
 export default function EstablishmentSelect(props) {
@@ -9,7 +8,7 @@ export default function EstablishmentSelect(props) {
   const [value, setValue] = useState(props.value ? props.value.toString() : '');
 
   useEffect(() => {
-    fetch(`${url}/establishments`).response
+    fetch(`${url}/establishments`)
       .then(response => response.json())
       .then(response => {
         setEstablishments(response);

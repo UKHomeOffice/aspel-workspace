@@ -1,6 +1,3 @@
-const request = require('r2');
-const URLSearchParams = require('url-search-params');
-
 module.exports = (settings) => {
 
   const grantToken = () => {
@@ -15,7 +12,7 @@ module.exports = (settings) => {
 
         const opts = { method: 'POST', body };
 
-        return request(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts).response;
+        return fetch(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts);
       })
       .then(response => {
         return response.json()
@@ -41,14 +38,14 @@ module.exports = (settings) => {
             'Content-type': 'application/json',
             Authorization: `Bearer ${accessToken}`
           },
-          json: {
+          body: JSON.stringify({
             type: 'password',
             temporary: false,
             value: newPassword
-          }
+          })
         };
 
-        return request(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}/reset-password`, opts).response;
+        return fetch(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}/reset-password`, opts);
       })
       .then(response => {
         if (response.status > 399) {
@@ -71,7 +68,7 @@ module.exports = (settings) => {
             Authorization: `Bearer ${accessToken}`
           }
         };
-        return request(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}/logout`, opts).response;
+        return fetch(`${settings.url}/admin/realms/${settings.realm}/users/${user.id}/logout`, opts);
       })
       .then(response => {
         if (response.status > 399) {
