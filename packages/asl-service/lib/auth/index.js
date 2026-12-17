@@ -1,8 +1,6 @@
 const Keycloak = require('keycloak-connect');
 const { Router } = require('express');
 const { isEmpty } = require('lodash');
-const request = require('r2');
-const URLSearchParams = require('url-search-params');
 
 const can = require('./can');
 const Profile = require('./profile');
@@ -95,7 +93,7 @@ module.exports = settings => {
 
           return Promise.resolve()
             .then(() => {
-              return request(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts).response;
+              return fetch(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts);
             })
             .then(response => response.json())
             .then(grant => keycloak.grantManager.createGrant(grant))
@@ -152,7 +150,7 @@ module.exports = settings => {
 
                 const opts = { method: 'POST', body };
 
-                return request(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts).response;
+                return fetch(`${settings.url}/realms/${settings.realm}/protocol/openid-connect/token`, opts);
               })
               .then(response => response.status === 200); // successful response means we got an access token
           }
