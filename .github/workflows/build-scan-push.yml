@@ -207,3 +207,29 @@ jobs:
       pre_test: cp packages/asl-toolbox/.env.test packages/asl-toolbox/.env
       test_env: |
         DATABASE_USERNAME=asl-test
+
+  # Replaces the Drone deployset + manifest steps: once the image jobs for this commit have finished,
+  # tell aspel-deployments which commit was built and which images were actually pushed with it.
+  # A module that did not change is not pushed (its "pushed" output is false), so it is left out of the list.
+  notify-deployments:
+    needs: [public-ui, public-api, internal-ui, internal-api, search, permissions, workflow, resolver, attachments, notifications, emailer, stub, metrics, data-exports, schema, toolbox]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Tell aspel-deployments which commit was built
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOYMENTS_DISPATCH_TOKEN }}
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          images=$(jq -c 'to_entries
+            | map(select(.value.outputs.pushed == "true")
+              | {id: .key, image: .value.outputs.image, tag: .value.outputs.tag, digest: .value.outputs.digest})
+            | sort_by(.id)' <<< "$NEEDS_JSON")
+          echo "Images pushed for $GITHUB_SHA: $images"
+          if [ "$images" = "[]" ]; then
+            echo "No image changed for this commit, nothing to tell aspel-deployments."
+            exit 0
+          fi
+          jq -n --argjson images "$images" \
+            '{event_type: "aspel-workspace-built", client_payload: {images: $images}}' |
+            gh api repos/Home-Office-Digital/aspel-deployments/dispatches --input -
