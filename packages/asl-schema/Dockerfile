@@ -40,4 +40,5 @@ USER 999
 
 WORKDIR /app
 
-CMD npm run -w asl-schema migrate
+# Not `npm run -w`: workspace resolution loads npm's tar, which is removed above
+CMD ["node", "node_modules/knex/bin/cli.js", "--knexfile", "packages/asl-schema/knexfile.js", "migrate:latest"]
