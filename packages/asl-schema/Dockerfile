@@ -38,6 +38,6 @@ COPY --from=builder /app /app
 
 USER 999
 
-WORKDIR /app/packages/asl-schema
+WORKDIR /app
 
-CMD ["node", "/app/node_modules/knex/bin/cli.js", "migrate:latest"]
+CMD npm run -w asl-schema migrate
