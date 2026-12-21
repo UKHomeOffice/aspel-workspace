@@ -37,16 +37,21 @@ module.exports = dirs => {
 
     // this glob looks up files in either a js or view directory within a page.
     // if a js directory is found we want to use this as the client side code
-    // rather than the jsx view. Reduce right consumes the array from right to left
-    // resulting in the js/*.js overwriting the jsx if present.
-    return glob.sync(settings.glob, { ignore: settings.ignore, cwd: settings.dir, absolute: true })
-      .reduceRight((pages, page) => {
+    // rather than the jsx view.
+    //
+    // Resolve deterministically per project, then merge so later projects can
+    // still override earlier ones.
+    const projectEntry = glob.sync(settings.glob, { ignore: settings.ignore, cwd: settings.dir, absolute: true })
+      .reduce((pages, page) => {
         const extension = path.extname(page);
         const baseName = path.join(path.relative(settings.dir, page), '../..');
         const fileName = path.basename(page, extension);
         const name = path.join(baseName, fileName);
         if (extension !== '.jsx') {
           return { ...pages, [name]: page };
+        }
+        if (pages[name]) {
+          return pages;
         }
         const dir = path.resolve(settings.dir, '.tmp', baseName, fileName);
         const file = path.resolve(dir, 'entry.jsx');
@@ -58,7 +63,11 @@ module.exports = dirs => {
           ...pages,
           [name]: file
         };
-      }, all);
+      }, {});
+    return {
+      ...all,
+      ...projectEntry
+    };
   }, {});
   const monorepoRoot = path.resolve(__dirname, '../../..');
   return {
