@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
 
@@ -18,9 +18,7 @@ hydrateRoot(
   <Provider store={store}>
     <Wrapper>
       <ErrorBoundary>
-        <Suspense fallback={<div className="loading">Loading…</div>}>
-          <Component />
-        </Suspense>
+        <Component />
       </ErrorBoundary>
     </Wrapper>
   </Provider>
