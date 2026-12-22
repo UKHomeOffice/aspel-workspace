@@ -1,4 +1,5 @@
 const querystring = require('querystring');
+const fetch = require('node-fetch');
 const ndjson = require('ndjson');
 
 const toBoolean = value => {
