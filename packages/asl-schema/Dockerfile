@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.2
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.7 as builder
+FROM quay.io/ukhomeofficedigital/asl-base:v24.0.0 as builder
 
 ARG MODULE_PATHS
 
@@ -27,7 +27,7 @@ RUN --mount=type=secret,id=token \
     npm install -g npm@12.2.3 && \
     npm ci --omit=optional --omit=dev --ignore-scripts --loglevel=verbose
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.7
+FROM quay.io/ukhomeofficedigital/asl-base:v24.0.0
 
 RUN apk upgrade --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
