@@ -32,7 +32,7 @@ RUN --mount=type=secret,id=token \
 FROM quay.io/ukhomeofficedigital/asl-base:v24.24.0
 
 RUN apk upgrade --no-cache && \
-    apk add aws-cli ca-certificates postgresql16-client jq bash --no-cache && \
+    apk add aws-cli ca-certificates postgresql17-client jq bash --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 WORKDIR /app
