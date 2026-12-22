@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.2
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5 as builder
+FROM quay.io/ukhomeofficedigital/asl-base:v24.24.0 as builder
 
 ARG MODULE_PATHS
 
@@ -24,15 +24,13 @@ RUN ls /app/packages
 RUN --mount=type=secret,id=token \
     --mount=type=secret,id=github_token \
     export ART_AUTH_TOKEN=`cat /run/secrets/token` GITHUB_AUTH_TOKEN=`cat /run/secrets/github_token` && \
-    npm install -g npm@11.21.3 && \
+    npm install -g npm@12.2.3 && \
     npm ci --omit=optional --omit=dev --ignore-scripts --loglevel=verbose
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5
+FROM quay.io/ukhomeofficedigital/asl-base:v24.24.0
 
-# npm is only used to run scripts; its bundled tar (vulnerable, no npm release fixes it) is only needed for pack/install
 RUN apk upgrade --no-cache && \
-    npm install -g npm@11.21.3 && \
-    rm -rf /usr/local/lib/node_modules/npm/node_modules/tar
+    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
 COPY --from=builder /app /app
 
