@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.2
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5 as builder
+FROM quay.io/ukhomeofficedigital/asl-base:v22.23.7 as builder
 
 ARG MODULE_PATHS
 
@@ -29,7 +29,7 @@ RUN --mount=type=secret,id=token \
 
 RUN npm rebuild sharp --force
 
-FROM quay.io/ukhomeofficedigital/asl-base:v22.23.5
+FROM quay.io/ukhomeofficedigital/asl-base:v22.23.7
 
 RUN apk upgrade --no-cache && \
     rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
