@@ -49,9 +49,14 @@ on:
         description: Whether an image was pushed (false when the module is unchanged)
         value: ${{ jobs.build-scan-push.outputs.pushed }}
       image:
-        value: ${{ inputs.image_name }}
+        description: Full ECR repository URI the image was pushed to (empty when not pushed)
+        value: ${{ jobs.build-scan-push.outputs.image }}
       tag:
-        value: ${{ github.sha }}
+        description: Immutable tag the image was pushed with (empty when not pushed)
+        value: ${{ jobs.build-scan-push.outputs.tag }}
+      digest:
+        description: Digest of the pushed image, e.g. sha256:... (empty when not pushed)
+        value: ${{ jobs.build-scan-push.outputs.digest }}
 
 jobs:
   build-scan-push:
@@ -62,6 +67,9 @@ jobs:
       id-token: write
     outputs:
       pushed: ${{ steps.build.outputs.changed }}
+      image: ${{ steps.push.outputs.image }}
+      tag: ${{ steps.push.outputs.tag }}
+      digest: ${{ steps.push.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -97,6 +105,7 @@ jobs:
 
       # Pushes the image that was scanned rather than rebuilding it
       - name: Push Docker image to ECR
+        id: push
         if: ${{ steps.build.outputs.changed == 'true' }}
         env:
           IMAGE_NAME: ${{ inputs.image_name }}
@@ -106,3 +115,15 @@ jobs:
             docker tag "${IMAGE_NAME}:${{ github.sha }}" "${ECR_IMAGE}:${tag}"
             docker push "${ECR_IMAGE}:${tag}"
           done
+
+          digest=$(docker inspect --format '{{json .RepoDigests}}' "${ECR_IMAGE}:${{ github.sha }}" \
+            | jq -r --arg repo "$ECR_IMAGE" '.[] | select(startswith($repo + "@")) | split("@")[1]' | head -n1)
+          if [ -z "$digest" ]; then
+            echo "Could not determine digest of ${ECR_IMAGE}:${{ github.sha }}" >&2
+            exit 1
+          fi
+          {
+            echo "image=${ECR_IMAGE}"
+            echo "tag=${{ github.sha }}"
+            echo "digest=${digest}"
+          } >> "$GITHUB_OUTPUT"
