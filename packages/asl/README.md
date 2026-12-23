@@ -47,6 +47,7 @@ The following environment variables are required:
 
 The following environment variables can be optionally defined:
 
+* `KEYCLOAK_REQUIRE_ISSUER_IN_CALLBACK` - set to `TRUE` to reject callbacks missing `iss`; recommended when Keycloak sends an issuer. By default, missing issuers are allowed for Keycloak 22 compatibility, weakening issuer identification.
 * `PORT` - port that the service will listen on - default `8080`
 * `REDIS_HOST` - host of the redis server used for session storage - default `localhost`
 * `REDIS_PORT` - port of the redis server used for session storage - default `6379`
