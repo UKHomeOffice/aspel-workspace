@@ -16,6 +16,7 @@ module.exports = {
     url: process.env.KEYCLOAK_URL,
     client: process.env.KEYCLOAK_CLIENT,
     secret: process.env.KEYCLOAK_SECRET,
+    requireIssuerInCallback: process.env.KEYCLOAK_REQUIRE_ISSUER_IN_CALLBACK === 'TRUE',
     profile: process.env.API_URL,
     permissions: process.env.PERMISSIONS_SERVICE
   },

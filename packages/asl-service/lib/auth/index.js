@@ -40,6 +40,20 @@ module.exports = settings => {
     next(e);
   };
 
+  router.use((req, res, next) => {
+    if (!req.query.auth_callback) {
+      return next();
+    }
+
+    const hasIssuer = req.query?.iss !== undefined;
+    if ((hasIssuer && req.query.iss !== keycloak.config.realmUrl) || (!hasIssuer && settings.requireIssuerInCallback === true)) {
+      return res.status(400).send('Invalid authentication response issuer');
+    }
+
+    delete req.query.iss;
+    next();
+  });
+
   router.use(keycloak.middleware({ logout: '/keycloak/logout' }));
 
   router.use('/logout', (req, res, next) => {

@@ -30,6 +30,10 @@ The service can be configured for local development by setting environment varia
 Set `NODE_ENV=development` for local development. If `NODE_ENV` is unset, builds default to production, while `--watch` defaults to development for faster local rebuilds.
 Client webpack scripts (`build:js` / `watch:client`) load `.env` via `dotenv/config`, so this value is picked up consistently without hardcoding it in npm scripts.
 
+Set `KEYCLOAK_REQUIRE_ISSUER_IN_CALLBACK=TRUE` when Keycloak sends `iss` to reject callbacks with a missing issuer.
+By default, missing issuers are allowed for Keycloak 22 compatibility, weakening issuer identification. When present,
+the issuer must still match the configured Keycloak realm URL.
+
 ## Connected services
 
 ### Upstream

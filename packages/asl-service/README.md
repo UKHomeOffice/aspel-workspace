@@ -62,6 +62,11 @@ be set:
 The values for these can be found in the `Installation` tab of your client's settings in the keycloak admin console.
 Select the `Keycloak OIDC JSON` option.
 
+When an authentication callback includes `iss`, it must match the configured Keycloak realm URL. Missing issuers
+are allowed by default for Keycloak 22 compatibility, but this weakens issuer identification: an omitted issuer
+cannot be distinguished from one removed by an attacker. Set `auth.requireIssuerInCallback` to `true` when the
+Keycloak client sends `iss` to reject missing issuers.
+
 Once the auth middleware has been mounted, subsequent requests will have a `req.user` property with basic information
 about the logged in user.
 
