@@ -1,6 +1,7 @@
-const { Transform } = require('stream');
+const { Transform, Writable } = require('stream');
+const { pipeline } = require('stream/promises');
 const { get, pick } = require('lodash');
-const ElasticsearchWritableStream = require('elasticsearch-writable-stream');
+const bulkIndex = require('../utils/bulk-index');
 const deleteIndex = require('../utils/delete-index');
 const getDecorators = require('./decorators');
 const synonyms = require('../profiles/synonyms');
@@ -204,7 +205,6 @@ function createDocumentTransform() {
         const document = {
           index: 'tasks',
           id: task.id,
-          type: '_doc',
           body: {
             model: get(task, 'data.model') || '',
             modelStatus: get(task, 'data.modelData.status') || '',
@@ -228,24 +228,36 @@ function createDocumentTransform() {
 }
 
 function createBulkIndexStream(esClient, logger) {
-  const bulkIndexStream = new ElasticsearchWritableStream(esClient, {
-    highWaterMark: 500, // Increased for better throughput
-    flushTimeout: 1000, // Reduced timeout for more frequent flushing
-    maxBatchSize: 1000, // Larger batches for better performance
-    logger
-  });
-
-  // Fix the logger format issue by intercepting the log messages
-  const originalLog = logger.info;
-  logger.info = function(message, ...args) {
-    if (message === 'Wrote %d records to Elasticsearch' && args.length > 0) {
-      originalLog.call(this, `Wrote ${args[0]} records to Elasticsearch`);
-    } else {
-      originalLog.apply(this, arguments);
+  let batch = [];
+  const flush = async () => {
+    if (batch.length) {
+      const currentBatch = batch;
+      batch = [];
+      await bulkIndex(esClient, {
+        body: currentBatch.flatMap(({ index, id, body }) => [
+          { index: { _index: index, _id: id } },
+          body
+        ])
+      });
+      logger.info(`Wrote ${currentBatch.length} records to Elasticsearch`);
     }
   };
 
-  return bulkIndexStream;
+  return new Writable({
+    objectMode: true,
+    highWaterMark: 500,
+    write(document, encoding, callback) {
+      batch.push(document);
+      if (batch.length >= 500) {
+        flush().then(() => callback(), callback);
+      } else {
+        callback();
+      }
+    },
+    final(callback) {
+      flush().then(() => callback(), callback);
+    }
+  });
 }
 
 module.exports = async ({ aslSchema, taskflowDb, esClient, logger, options = {} }) => {
@@ -289,42 +301,25 @@ module.exports = async ({ aslSchema, taskflowDb, esClient, logger, options = {} 
     }
   });
 
-  return new Promise((resolve, reject) => {
-    const query = taskflowDb
-      .select('*')
-      .from('cases')
-      .whereNot('status', 'autoresolved')
-      .where(builder => {
-        if (options.id) {
-          builder.where({ id: options.id });
-        }
-      });
-
-    query.stream(readStream => {
-      readStream
-        .on('error', reject)
-        .pipe(progressCounter)
-        .on('error', reject)
-        .pipe(taskDecorator)
-        .on('error', reject)
-        .pipe(documentTransform)
-        .on('error', reject)
-        .pipe(bulkIndexStream)
-        .on('finish', () => {
-          const duration = Date.now() - startTime;
-          const rate = taskCount > 0 ? Math.round(taskCount / (duration / 1000)) : 0;
-          logger.info(`Indexed ${taskCount} tasks in ${duration}ms (${rate} tasks/sec)`);
-          resolve(taskCount);
-        })
-        .on('error', reject);
-    }).catch(reject);
-  })
-    .then(async (count) => {
-      await esClient.indices.refresh({ index: 'tasks' });
-      return count;
-    })
-    .catch(error => {
-      logger.error('Task indexing failed:', error);
-      throw error;
+  const query = taskflowDb
+    .select('*')
+    .from('cases')
+    .whereNot('status', 'autoresolved')
+    .where(builder => {
+      if (options.id) {
+        builder.where({ id: options.id });
+      }
     });
+
+  try {
+    await pipeline(query.stream(), progressCounter, taskDecorator, documentTransform, bulkIndexStream);
+    const duration = Date.now() - startTime;
+    const rate = taskCount > 0 ? Math.round(taskCount / (duration / 1000)) : 0;
+    logger.info(`Indexed ${taskCount} tasks in ${duration}ms (${rate} tasks/sec)`);
+    await esClient.indices.refresh({ index: 'tasks' });
+    return taskCount;
+  } catch (error) {
+    logger.error('Task indexing failed:', error);
+    throw error;
+  }
 };
