@@ -4,9 +4,7 @@ try {
   require('dotenv').config();
 } catch (e) {}
 
-const { get } = require('lodash');
 const minimist = require('minimist');
-const winston = require('winston');
 const settings = require('../config');
 const db = require('../lib/db');
 const taskflowDb = require('../lib/db/taskflow');
@@ -175,7 +173,7 @@ async function main() {
     logger.info(`\nTotal script execution: ${totalMs}ms (${Math.round(totalMs / 1000)}s)`);
 
     await cleanup();
-    process.exit(result.failed > 0 ? 1 : 0);
+    process.exit(result.failed > 0 || result.success === false ? 1 : 0);
 
   } catch (error) {
     logger.error('Fatal error:', error);

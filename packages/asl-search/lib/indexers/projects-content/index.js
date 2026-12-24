@@ -4,6 +4,7 @@ const { pipeline } = require('stream/promises');
 const extractContent = require('./extract-content');
 const extractSpecies = require('../projects/extract-species');
 const deleteIndex = require('../utils/delete-index');
+const bulkIndex = require('../utils/bulk-index');
 const logger = require('../../logger');
 
 const indexName = 'projects-content';
@@ -341,40 +342,18 @@ function createBatchProcessor(esClient) {
       currentBatch[i] = null;
     }
 
-    try {
-      const response = await esClient.bulk({
-        refresh: false,
-        body,
-        timeout: '5m'
-      });
+    await bulkIndex(esClient, {
+      refresh: false,
+      body,
+      timeout: '5m'
+    });
 
-      if (response.errors) {
-        logger.error(JSON.stringify(response.errors));
+    processedCount += currentBatchLength;
 
-        let errorCount = 0;
-        let errors = new Set(response.errors);
-        response.items.forEach((item) => {
-          if (item?.index?.error) {
-            errorCount++;
-            if (item.index.error.message) {
-              errors.add(item.index.error.message);
-            }
-          }
-        });
-        if (errorCount > 0) {
-          logger.error(`Batch had ${errors.size} indexing failures, unique messages: ${[...errors].join('; ')}`);
-        }
-      }
-
-      processedCount += currentBatchLength;
-
-      // Progress logging for large datasets
-      if (processedCount - lastLogged >= 1000) {
-        logger.info(`Indexed ${processedCount.toLocaleString()} projects...`);
-        lastLogged = processedCount;
-      }
-    } catch (error) {
-      logger.error(`Failed to index batch: ${error.message ?? JSON.stringify(error)}`, error);
+    // Progress logging for large datasets
+    if (processedCount - lastLogged >= 1000) {
+      logger.info(`Indexed ${processedCount.toLocaleString()} projects...`);
+      lastLogged = processedCount;
     }
   };
 
@@ -382,30 +361,32 @@ function createBatchProcessor(esClient) {
     objectMode: true,
     highWaterMark: BATCH_PROCESSOR_HIGH_WATER_MARK,
 
-    async transform(doc, encoding, callback) {
-      const docSize = doc.estimatedBytes || Buffer.byteLength(JSON.stringify(doc));
-      if (batch.length > 0 && batchSizeBytes + docSize > MAX_BATCH_BYTES) {
-        logger.debug(
-          `Flushing batch of ${batch.length} docs (${(batchSizeBytes / 1024 / 1024).toFixed(2)} MB)`
-        );
-        await processBatch();
-      }
+    transform(doc, encoding, callback) {
+      const addDocument = async () => {
+        const docSize = doc.estimatedBytes || Buffer.byteLength(JSON.stringify(doc));
+        if (batch.length > 0 && batchSizeBytes + docSize > MAX_BATCH_BYTES) {
+          logger.debug(
+            `Flushing batch of ${batch.length} docs (${(batchSizeBytes / 1024 / 1024).toFixed(2)} MB)`
+          );
+          await processBatch();
+        }
 
-      batch.push(doc);
-      batchSizeBytes += docSize;
+        batch.push(doc);
+        batchSizeBytes += docSize;
 
-      if (batch.length >= BATCH_SIZE) {
-        await processBatch();
-      }
-
-      callback();
+        if (batch.length >= BATCH_SIZE) {
+          await processBatch();
+        }
+      };
+      addDocument().then(() => callback(), callback);
     },
 
-    async flush(callback) {
+    flush(callback) {
       logger.info(`Final batch processing with ${batch.length} documents`);
-      await processBatch();
-      logger.info(`Completed streaming ${processedCount.toLocaleString()} projects`);
-      callback();
+      processBatch().then(() => {
+        logger.info(`Completed streaming ${processedCount.toLocaleString()} projects`);
+        callback();
+      }, callback);
     }
   });
 }

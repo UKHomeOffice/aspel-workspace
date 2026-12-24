@@ -1,7 +1,9 @@
 const { pick } = require('lodash');
 const { Transform } = require('stream');
+const { pipeline } = require('stream/promises');
 const extractSpecies = require('./extract-species');
 const deleteIndex = require('../utils/delete-index');
+const bulkIndex = require('../utils/bulk-index');
 const logger = require('../../logger');
 
 const indexName = 'projects';
@@ -239,34 +241,23 @@ function createBatchProcessor(esClient) {
     const currentBatch = [...batch];
     batch = [];
 
-    try {
-      const body = currentBatch.flatMap(({ id, document }) => [
-        { index: { _index: indexName, _id: id } },
-        document
-      ]);
+    const body = currentBatch.flatMap(({ id, document }) => [
+      { index: { _index: indexName, _id: id } },
+      document
+    ]);
 
-      const response = await esClient.bulk({
-        refresh: false,
-        body,
-        timeout: '5m'
-      });
+    await bulkIndex(esClient, {
+      refresh: false,
+      body,
+      timeout: '5m'
+    });
 
-      if (response.errors) {
-        const errors = response.items.filter(item => item.index.error);
-        if (errors.length > 0) {
-          logger.error(`Batch had ${errors.length} indexing failures`);
-        }
-      }
+    processedCount += currentBatch.length;
 
-      processedCount += currentBatch.length;
-
-      // Progress logging for large datasets
-      if (processedCount - lastLogged >= 10000 || processedCount % 5000 === 0) {
-        logger.info(`Indexed ${processedCount.toLocaleString()} projects...`);
-        lastLogged = processedCount;
-      }
-    } catch (error) {
-      logger.error('Failed to index batch:', error.message);
+    // Progress logging for large datasets
+    if (processedCount - lastLogged >= 10000 || processedCount % 5000 === 0) {
+      logger.info(`Indexed ${processedCount.toLocaleString()} projects...`);
+      lastLogged = processedCount;
     }
   };
 
@@ -274,21 +265,22 @@ function createBatchProcessor(esClient) {
     objectMode: true,
     highWaterMark: BATCH_SIZE * 2,
 
-    async transform(doc, encoding, callback) {
+    transform(doc, encoding, callback) {
       batch.push(doc);
 
       if (batch.length >= BATCH_SIZE) {
-        await processBatch();
+        processBatch().then(() => callback(), callback);
+      } else {
+        callback();
       }
-
-      callback();
     },
 
-    async flush(callback) {
+    flush(callback) {
       logger.info(`Final batch processing with ${batch.length} documents`);
-      await processBatch();
-      logger.info(`Completed streaming ${processedCount.toLocaleString()} projects`);
-      callback();
+      processBatch().then(() => {
+        logger.info(`Completed streaming ${processedCount.toLocaleString()} projects`);
+        callback();
+      }, callback);
     }
   });
 }
@@ -307,35 +299,18 @@ module.exports = async (db, esClient, options = {}) => {
 
     logger.info('Streaming projects with production-optimized query...');
 
-    return new Promise((resolve, reject) => {
-      let totalStreamed = 0;
-
-      const stream = streamProjectsWithVersions(Project, options);
-      const documentTransform = createDocumentTransform();
-      const batchProcessor = createBatchProcessor(esClient);
-
-      stream
-        .on('data', () => {
-          totalStreamed++;
-          if (totalStreamed % 10000 === 0) {
-            logger.info(`Streamed ${totalStreamed.toLocaleString()} projects from database...`);
-          }
-        })
-        .on('error', reject)
-        .pipe(documentTransform)
-        .on('error', reject)
-        .pipe(batchProcessor)
-        .on('finish', async () => {
-          try {
-            await esClient.indices.refresh({ index: indexName });
-            logger.info(`Index refresh completed for ${totalStreamed.toLocaleString()} projects`);
-            resolve(totalStreamed);
-          } catch (error) {
-            reject(error);
-          }
-        })
-        .on('error', reject);
+    let totalStreamed = 0;
+    const stream = streamProjectsWithVersions(Project, options);
+    stream.on('data', () => {
+      totalStreamed++;
+      if (totalStreamed % 10000 === 0) {
+        logger.info(`Streamed ${totalStreamed.toLocaleString()} projects from database...`);
+      }
     });
+    await pipeline(stream, createDocumentTransform(), createBatchProcessor(esClient));
+    await esClient.indices.refresh({ index: indexName });
+    logger.info(`Index refresh completed for ${totalStreamed.toLocaleString()} projects`);
+    return totalStreamed;
 
   } catch (error) {
     logger.error('Failed to index projects:', error);
