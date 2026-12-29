@@ -1,3 +1,22 @@
+const redisSessionUrl = () => {
+  if (process.env.REDIS_TLS !== 'TRUE') {
+    return undefined;
+  }
+
+  if (!process.env.REDIS_HOST) {
+    throw new Error('REDIS_HOST is required when REDIS_TLS is TRUE');
+  }
+
+  const url = new URL(`rediss://${process.env.REDIS_HOST}`);
+  if (process.env.REDIS_PORT) {
+    url.port = process.env.REDIS_PORT;
+  }
+  if (process.env.REDIS_PASSWORD) {
+    url.password = process.env.REDIS_PASSWORD;
+  }
+  return url.toString();
+};
+
 module.exports = {
   log: {
     level: process.env.LOG_LEVEL || 'info'
@@ -10,7 +29,8 @@ module.exports = {
     secret: process.env.SESSION_SECRET,
     host: process.env.REDIS_HOST,
     port: process.env.REDIS_PORT,
-    password: process.env.REDIS_PASSWORD
+    password: process.env.REDIS_PASSWORD,
+    url: redisSessionUrl()
   },
   auth: {
     realm: process.env.KEYCLOAK_REALM,
