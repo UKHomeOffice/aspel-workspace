@@ -29,7 +29,7 @@ export default function RaSummary({ project, fields, includeDraftRa = false, isP
       }
 
       <h2>Retrospective assessment</h2>
-      { project.raGrantedDate && <p>Published: {format(project.raGrantedDate, dateFormat.long)}</p> }
+      { project.raGrantedDate && <p>ASRU approved on: {format(project.raGrantedDate, dateFormat.long)}</p> }
       {
         fields.map((name, index) => {
           const field = allFields.find(f => f.name === name);
