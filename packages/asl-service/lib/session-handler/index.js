@@ -15,10 +15,16 @@ module.exports = options => {
     tls: options.tls === undefined ? tlsDefault : options.tls
   });
 
+  const cookieOptions = {
+    ...(options.cookie || {}),
+    secure: true,
+    httpOnly: options.cookie?.httpOnly ?? true
+  };
+
   return session({
     secret: options.secret,
     name: options.name,
-    cookie: options.cookie,
+    cookie: cookieOptions,
     resave: options.resave ?? false,
     saveUninitialized: options.saveUninitialized ?? false,
     rolling: options.rolling,
