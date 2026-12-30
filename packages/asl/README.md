@@ -52,6 +52,10 @@ The following environment variables can be optionally defined:
 * `REDIS_HOST` - host of the redis server used for session storage - default `localhost`
 * `REDIS_PORT` - port of the redis server used for session storage - default `6379`
 * `REDIS_PASSWORD` - password of the redis server used for session storage - default `undefined`
+* `REDIS_USERNAME` - optional redis username (for ACL-authenticated redis instances) - default `undefined`
+* `REDIS_URL` - optional full redis connection URL; when set it can be used instead of discrete host/port settings
+* `REDIS_TLS` - optional redis TLS toggle (`TRUE`/`FALSE`)
+* `SESSION_BACKEND` - optional redis backend mode (`lennym` default, `elasticache` or `builtin`)
 * `SESSION_COOKIE_SECURE` - set to `FALSE` for local HTTP runs; defaults to secure cookies in all environments
 * `VERBOSE_ERRORS` - show verbose errors in client. Default `undefined`
 * `INTERNAL_URL` - the hostname of the internal facing ui - default `undefined`
