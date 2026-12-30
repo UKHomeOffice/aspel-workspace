@@ -44,6 +44,9 @@ The following environment variables can be optionally defined:
 * `REDIS_HOST` - hostname for redis cache store
 * `REDIS_PORT` - port for redis cache store
 * `REDIS_PASSWORD` - password for redis cache store
+* `REDIS_URL` - full redis connection URL (e.g. `redis://` / `rediss://`)
+* `REDIS_USERNAME` - optional redis username
+* `REDIS_TLS` - enable TLS when connecting via host/port
 
 ## Caching
 

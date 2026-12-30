@@ -34,6 +34,8 @@ Set `KEYCLOAK_REQUIRE_ISSUER_IN_CALLBACK=TRUE` when Keycloak sends `iss` to reje
 By default, missing issuers are allowed for Keycloak 22 compatibility, weakening issuer identification. When present,
 the issuer must still match the configured Keycloak realm URL.
 
+Set `SESSION_COOKIE_SECURE=FALSE` for local HTTP runs. In deployed environments cookies remain secure by default.
+
 ## Connected services
 
 ### Upstream
