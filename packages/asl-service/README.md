@@ -109,6 +109,7 @@ UI applications also require session storage configuration to be set.
 * `url` - optional full redis URL
 * `username` - optional redis username
 * `tls` - optional redis TLS toggle
+* `cookieSecure` - optional secure-cookie override. Defaults to `true`; can also be set globally with `SESSION_COOKIE_SECURE`
 
 The in-repo session handler is implemented in this package and supports the same base session config plus backend-specific connection options.
 

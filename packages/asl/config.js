@@ -13,6 +13,7 @@ module.exports = {
     username: process.env.REDIS_USERNAME,
     url: process.env.REDIS_URL,
     tls: process.env.REDIS_TLS,
+    cookieSecure: process.env.SESSION_COOKIE_SECURE,
     backend: process.env.SESSION_BACKEND
   },
   auth: {

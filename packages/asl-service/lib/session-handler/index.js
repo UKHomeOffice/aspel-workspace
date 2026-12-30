@@ -1,7 +1,7 @@
 const session = require('express-session');
 const { RedisStore } = require('connect-redis');
 const createRedisClient = require('./create-redis-client');
-const { getBackend } = require('./utils');
+const { asBool, getBackend } = require('./utils');
 
 module.exports = options => {
   if (!options?.secret) {
@@ -15,9 +15,13 @@ module.exports = options => {
     tls: options.tls === undefined ? tlsDefault : options.tls
   });
 
+  const cookieSecure = options.cookie?.secure ??
+    options.cookieSecure ??
+    (process.env.SESSION_COOKIE_SECURE === undefined ? true : asBool(process.env.SESSION_COOKIE_SECURE));
+
   const cookieOptions = {
     ...(options.cookie || {}),
-    secure: true,
+    secure: cookieSecure,
     httpOnly: options.cookie?.httpOnly ?? true
   };
 
