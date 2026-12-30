@@ -15,7 +15,7 @@ module.exports = settings => {
   const models = db(settings.db);
   const passwordAttemptLimit = settings.passwordAttemptLimit || {};
   const passwordAttemptStore = passwordAttemptLimit.store ||
-    (passwordAttemptLimit.redisHost ? createRedisStore(passwordAttemptLimit) : null);
+    (passwordAttemptLimit.redisUrl || passwordAttemptLimit.redisHost ? createRedisStore(passwordAttemptLimit) : null);
   const routerSettings = {
     ...settings,
     emailChangeProof: createEmailChangeProof(passwordAttemptStore),

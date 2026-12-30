@@ -103,8 +103,14 @@ UI applications also require session storage configuration to be set.
 * `host` - redis host
 * `port` - redis port
 * `password` - redis password if required
+* `backend` - optional backend selection:
+  * `lennym` (default): uses ASL service default Redis session mode
+  * `elasticache` (or `builtin`): enables ElastiCache-oriented defaults
+* `url` - optional full redis URL
+* `username` - optional redis username
+* `tls` - optional redis TLS toggle
 
-Other session configuration settings are [documented here](https://github.com/lennym/redis-session/blob/master/README.md).
+The in-repo session handler is implemented in this package and supports the same base session config plus backend-specific connection options.
 
 #### Other settings
 

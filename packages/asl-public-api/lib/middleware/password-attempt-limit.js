@@ -2,12 +2,26 @@ const crypto = require('crypto');
 const redis = require('redis');
 const { RateLimitedError } = require('../errors');
 
-const createRedisStore = ({ redisHost, redisPort, password }) => {
-  const client = redis.createClient({
-    socket: { host: redisHost, port: redisPort },
+const asBool = value => [ 'true', '1', 'yes', 'y' ].includes(String(value).toLowerCase());
+
+const createRedisStore = ({ redisHost, redisPort, redisUrl, redisUsername, redisTls, password }) => {
+  const config = {
     disableOfflineQueue: true,
+    username: redisUsername,
     password
-  });
+  };
+
+  if (redisUrl) {
+    config.url = redisUrl;
+  } else {
+    config.socket = {
+      host: redisHost,
+      port: redisPort,
+      tls: asBool(redisTls) ? {} : undefined
+    };
+  }
+
+  const client = redis.createClient(config);
 
   client.on('error', err => {
     console.error('Password attempt limiter Redis error', err);

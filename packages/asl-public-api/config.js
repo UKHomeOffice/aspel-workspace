@@ -27,6 +27,9 @@ module.exports = {
   passwordAttemptLimit: {
     redisHost: process.env.REDIS_HOST,
     redisPort: parseInt(process.env.REDIS_PORT, 10) || 6379,
+    redisUrl: process.env.REDIS_URL,
+    redisUsername: process.env.REDIS_USERNAME,
+    redisTls: process.env.REDIS_TLS,
     password: process.env.REDIS_PASSWORD,
     maxAttempts: positiveInteger('RL_VERIFY_MAX', 5),
     windowMs: positiveInteger('RL_VERIFY_WINDOW_MS', 15 * 60 * 1000)

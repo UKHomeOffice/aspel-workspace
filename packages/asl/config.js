@@ -9,7 +9,11 @@ module.exports = {
     secret: process.env.SESSION_SECRET,
     host: process.env.REDIS_HOST,
     port: process.env.REDIS_PORT,
-    password: process.env.REDIS_PASSWORD
+    password: process.env.REDIS_PASSWORD,
+    username: process.env.REDIS_USERNAME,
+    url: process.env.REDIS_URL,
+    tls: process.env.REDIS_TLS,
+    backend: process.env.SESSION_BACKEND
   },
   auth: {
     realm: process.env.KEYCLOAK_REALM,
